@@ -42,6 +42,8 @@ class QwenChoiceScorer:
         model_id: str = "Qwen/Qwen3-VL-8B-Instruct",
         revision: str | None = None,
         allow_cpu: bool = False,
+        *,
+        load_in_4bit: bool = False,
     ) -> None:
         try:
             import torch
@@ -72,16 +74,53 @@ class QwenChoiceScorer:
             model_id, revision=self.revision,
             min_pixels=224 * 224, max_pixels=512 * 512,
         )
+        model_options = {
+            "dtype": "auto",
+            "device_map": "mps" if self.device == "mps" else "auto",
+        }
+        self.quantization = None
+        if load_in_4bit:
+            if self.device != "cuda":
+                raise RuntimeError("--load-in-4bit requires a CUDA GPU")
+            try:
+                import bitsandbytes
+                from transformers import BitsAndBytesConfig
+            except ImportError as exc:
+                raise RuntimeError("Install bitsandbytes for --load-in-4bit") from exc
+            model_options.update(
+                dtype=torch.float16,
+                device_map={"": 0},
+                quantization_config=BitsAndBytesConfig(
+                    load_in_4bit=True,
+                    bnb_4bit_quant_type="nf4",
+                    bnb_4bit_compute_dtype=torch.float16,
+                ),
+            )
+            self.quantization = {
+                "format": "NF4", "compute_dtype": "float16",
+                "bitsandbytes_version": bitsandbytes.__version__,
+            }
+        self.accelerator = torch.cuda.get_device_name(0) if self.device == "cuda" else self.device
         self.model = Qwen3VLForConditionalGeneration.from_pretrained(
-            model_id, revision=self.revision, dtype="auto",
-            device_map="mps" if self.device == "mps" else "auto",
+            model_id, revision=self.revision,
             attn_implementation="sdpa",
+            **model_options,
         ).eval()
         self.torch = torch
         self.token_ids: dict[str, int] | None = None
+        self._text_scores: dict[str, dict[str, float]] = {}
 
     def score_choices(self, pre_image: Path, post_image: Path, prompt: str) -> dict[str, float]:
-        messages = _messages(pre_image, post_image, prompt)
+        return self._score_messages(_messages(pre_image, post_image, prompt))
+
+    def score_text_choices(self, prompt: str) -> dict[str, float]:
+        """Score the complete text-only prompt once per loaded model."""
+        if prompt not in self._text_scores:
+            messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+            self._text_scores[prompt] = self._score_messages(messages)
+        return self._text_scores[prompt].copy()
+
+    def _score_messages(self, messages: list[dict]) -> dict[str, float]:
         formatted = self.processor.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True
         )

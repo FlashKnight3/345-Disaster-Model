@@ -1,6 +1,6 @@
 # Canonical shared split: xbd_shared_v1
 
-This is the fixed **seed-345** shared split for the final classifier/Qwen comparison. It supersedes the historical seed-346 `specialist_v1` split. Rayaan selected the full 400-building test from a training-only runtime benchmark in commit `5600400`; the cherry-picked `evaluation_selection.json` is authoritative. Canonical classifier predictions and metrics are now in `artifacts/xbd_shared_v1/`. Both candidate sets remain fixed and unchanged.
+This is the fixed **seed-345** shared split for the final classifier/Qwen comparison. It supersedes the historical seed-346 `specialist_v1` split. Rayaan selected the full 400-building test from a training-only runtime benchmark in commit `5600400`; the cherry-picked `evaluation_selection.json` is authoritative. Canonical classifier predictions and metrics, together with the completed Qwen predictions and run metadata, are now in `artifacts/xbd_shared_v1/`. Both candidate sets remain fixed and unchanged. Run `python results.py` from the repository root to recompute the combined results from those saved predictions.
 
 | File | Buildings | Per class | Role |
 | --- | ---: | ---: | --- |

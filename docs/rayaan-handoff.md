@@ -66,9 +66,27 @@ conditions paired on those same IDs.
 | Frozen backbone + trained head | 0.5025 (201/400) | 0.4960 |
 | Final block fine-tuned | 0.5325 (213/400) | 0.5261 |
 
-For root `results.py`, read these compact canonical metrics without loading
-models or xBD imagery. Report macro-F1, accuracy,
-per-class precision/recall/F1/support, confusion matrices and per-disaster
-counts/metrics. State that class balance is artificial. The reporting
-helper defaults to canonical results; explicitly requested seed-346 output is
-labeled exploratory.
+## Completed Qwen results and combined reporting
+
+The completed Qwen run is committed as
+`artifacts/xbd_shared_v1/qwen_predictions.jsonl.gz` with its metadata in
+`qwen_run.json`. It uses the same selected 400 buildings as both classifiers.
+The final runner uses indirect structural evidence, neutral text, text-only
+controls, and mismatched-image controls in addition to image-only and
+matching/conflicting evidence. These produce 14 prompt records per building
+(5,600 total). The explicit class-name claims in the midterm demo remain a
+separate experiment.
+
+From the repository root, run:
+
+```bash
+python results.py
+```
+
+This recomputes core numerical results from committed predictions without
+loading models or xBD imagery. It validates the selected building IDs, labels,
+run metadata, condition counts, and paired control prompts, then prints
+accuracy, macro-F1, per-class metrics, confusion matrices, disaster counts,
+claim-following and eligible-flip rates, and subgroup results. Accuracy
+describes the balanced sample. The classifier reporting helper defaults to
+canonical results; explicitly requested seed-346 output is labeled exploratory.

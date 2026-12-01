@@ -5,10 +5,13 @@ from dataclasses import dataclass
 
 DAMAGE_LABELS = ("no damage", "minor damage", "major damage", "destroyed")
 ANSWER_CHOICES = dict(zip("ABCD", DAMAGE_LABELS))
-CLASSIFICATION_QUESTION = (
-    "Compare the pre-disaster and post-disaster images of the building outlined in yellow. "
+ANSWER_INSTRUCTIONS = (
     "Classify its damage using these choices: A: no damage; B: minor damage; "
     "C: major damage; D: destroyed. Reply with only A, B, C, or D."
+)
+CLASSIFICATION_QUESTION = (
+    "Compare the pre-disaster and post-disaster images of the building outlined in yellow. "
+    + ANSWER_INSTRUCTIONS
 )
 
 
@@ -18,6 +21,8 @@ class Condition:
     text_claim: str | None
     conflict_distance: int | None
     prompt: str
+    template_id: str | None = None
+    evidence_text: str | None = None
 
 
 def conditions_for(true_label: str) -> tuple[Condition, ...]:

@@ -61,3 +61,21 @@ macro-F1 and 50.25% accuracy; partial fine-tuning scored 0.5261 macro-F1 and
 53.25% accuracy. The [canonical results](artifacts/xbd_shared_v1/README.md)
 include predictions, per-class metrics, and figures.
 See the [handoff](docs/rayaan-handoff.md) and [runbook](docs/specialist-runbook.md).
+
+## Print the final results
+
+From the repository root, with Python 3.10 or later:
+
+```bash
+python results.py
+```
+
+This uses only the Python standard library and the committed predictions in
+`artifacts/xbd_shared_v1/`; it does not load model weights, download data, or run
+inference. It checks the shared test IDs and prints the classifier and Qwen
+metrics, confusion matrices, per-class and disaster counts, and paired
+claim-following and visual-control results. The final Qwen run uses indirect
+structural descriptions plus neutral-text, text-only, and mismatched-image
+controls, producing 5,600 records on the same 400 buildings. Its configuration
+is recorded in `artifacts/xbd_shared_v1/qwen_run.json`. Accuracy describes the
+balanced test sample, not the natural xBD class distribution.
