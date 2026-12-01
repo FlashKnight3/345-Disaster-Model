@@ -31,19 +31,14 @@ train-only. Our additional verification checks all detected geographic pairs
 and every generated crop hash; annotated bounds do not prove full-footprint
 imagery non-overlap.
 
-## Runtime decision still pending
+## Selected shared test
 
-Please benchmark Qwen using TRAINING examples and send the active size and
-timing-report reference. Both candidates are fixed; neither project should
-run canonical test inference until that decision is shared and recorded.
-The current protocol uses 400 if all five conditions plus 25% runtime allowance
-fit four hours; otherwise use the predetermined 200. Resolve runtime first if
-200 also does not fit. Do not choose based on metrics or inspect test outputs
-to make the size decision.
-
-After your confirmation, create and share `evaluation_selection.json` using
-`scripts/select_shared_test.py`. Only evaluate that candidate. The classifier
-will refuse test evaluation before selection or with a mismatched checkpoint.
+Your commit `5600400` selected the full 400-building `test.jsonl` based on the
+training-only benchmark at `results/qwen-t4-benchmark/run.json`. We cherry-picked
+it as `07c1a00`. The selection record's ordered test-ID SHA-256 is
+`87cce165e4c7e5672a1dc1237c4c92aae1b7d341bffa26c6620db2308c4442c7`.
+Use those same 400 building IDs for every final Qwen condition and for direct
+classifier comparisons. The 200-building candidate remains an unused fallback.
 
 ## Classifier correction and prediction contract
 
@@ -54,9 +49,9 @@ models are trained on canonical train/validation with the same fixed settings,
 selecting by validation macro-F1. Do not use `artifacts/specialist_v1` as final
 shared results. Prior exposure also includes 33 exact canonical test buildings
 in the old evaluated test; this is disclosed, so do not claim every image is
-new to all previous runs. No canonical test metrics have been generated.
+new to all previous runs.
 
-After active-size selection, the paired evaluator writes
+The paired evaluator has written
 `artifacts/xbd_shared_v1/{head,fine_tune}_predictions.csv` and corresponding
 metrics. Each CSV row includes `manifest_id`, `model_id`, `checkpoint_sha256`,
 `building_id`, `scene_id`, `disaster_type`, `split`, `true_label`,
@@ -66,10 +61,14 @@ check the ordered active-ID checksum and true labels, and compare against
 Qwen image-only as the primary image-only baseline. Keep all Qwen text
 conditions paired on those same IDs.
 
-For root `results.py`, canonical TEST results are pending; do not silently
-fall back to old metrics. Read compact saved canonical metrics once they
-exist, without loading models or xBD imagery. Report macro-F1, accuracy,
+| Classifier | Test accuracy | Test macro-F1 |
+| --- | ---: | ---: |
+| Frozen backbone + trained head | 0.5025 (201/400) | 0.4960 |
+| Final block fine-tuned | 0.5325 (213/400) | 0.5261 |
+
+For root `results.py`, read these compact canonical metrics without loading
+models or xBD imagery. Report macro-F1, accuracy,
 per-class precision/recall/F1/support, confusion matrices and per-disaster
 counts/metrics. State that class balance is artificial. The reporting
-helper defaults to pending canonical results; explicitly requested seed-346
-output is labeled exploratory.
+helper defaults to canonical results; explicitly requested seed-346 output is
+labeled exploratory.

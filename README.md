@@ -46,13 +46,18 @@ The canonical comparison uses [xbd_shared_v1](manifests/xbd_shared_v1/README.md)
 seed 345: 4,000 training buildings, 400 validation buildings, a fixed balanced
 400-building test and its predetermined balanced 200-building fallback. Entire
 related scene groups stay together; all midterm-related groups are training-only.
-Rayaan will choose the active test size from training-only Qwen timing before
-canonical test evaluation. Both projects must use the same active building IDs.
+Rayaan selected the full 400-building test using a training-only Qwen runtime
+benchmark. The selection record and ordered ID checksum are in
+`manifests/xbd_shared_v1/evaluation_selection.json`. Both projects must use
+these same building IDs.
 
 The earlier seed-346 specialist run is preserved in
 [historical artifacts](artifacts/specialist_v1/README.md). Its checkpoints overlap
 the canonical holdout and cannot supply the final comparison. Fresh classifiers
-are trained separately on the canonical training/validation manifests using the
-same paired ResNet18 architecture and validation macro-F1 selection. No canonical
-test scores should be reported until runtime selection and final evaluation.
+were trained separately on the canonical training/validation manifests using the
+same paired ResNet18 architecture and validation macro-F1 selection. On the
+selected balanced 400-building test, the frozen-backbone model scored 0.4960
+macro-F1 and 50.25% accuracy; partial fine-tuning scored 0.5261 macro-F1 and
+53.25% accuracy. The [canonical results](artifacts/xbd_shared_v1/README.md)
+include predictions, per-class metrics, and figures.
 See the [handoff](docs/rayaan-handoff.md) and [runbook](docs/specialist-runbook.md).

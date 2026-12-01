@@ -58,31 +58,24 @@ Fresh full checkpoints include `manifest_id`, `split_seed`, training and
 validation manifest hashes, epoch and validation macro-F1. They cannot be
 substituted with seed-346 or pilot checkpoints.
 
-`artifacts/xbd_shared_v1/` contains the compact canonical training histories
-and checkpoint metadata after training. No canonical test predictions or
-metrics are saved until Rayaan's runtime decision is recorded.
+`artifacts/xbd_shared_v1/` contains the compact canonical training histories,
+checkpoint metadata, and selected 400-building test results.
 
-## Test evaluation stays locked
+## Selected test evaluation
 
-Rayaan must first benchmark Qwen on training examples and confirm 400 versus
-200. Share the resulting selection record between projects. Only after his
-confirmation, record the actual timing-report reference:
-
-```bash
-python scripts/select_shared_test.py --size 400 --benchmark-reference PATH_OR_LINK_TO_TRAINING_TIMING_REPORT
-```
-
-Use 200 if that is the runtime decision. This creates an exclusive selection
-record and never changes either fixed candidate set. Then evaluate both
-checkpoints together on the selected manifest once:
+Rayaan's training-only Qwen runtime benchmark selected the full 400-building
+`test.jsonl` in `evaluation_selection.json`. His commit `5600400` was
+cherry-picked before either canonical checkpoint was evaluated. Both models
+were evaluated once on that selected manifest. To repeat evaluation locally,
+use a new ignored output directory so the committed outputs are preserved:
 
 ```bash
-python scripts/evaluate_specialist.py --test manifests/xbd_shared_v1/test.jsonl --output artifacts/xbd_shared_v1
+python scripts/evaluate_specialist.py --test manifests/xbd_shared_v1/test.jsonl --output results/xbd_shared_v1_recheck
 ```
 
-For active size 200, substitute `test_200.jsonl`. The evaluator rejects an
-unselected size, mismatched train/validation provenance, wrong stage or smoke
-checkpoint before any model inference. Output files include manifest/model/
+The evaluator rejects the inactive 200-building set, mismatched
+train/validation provenance, wrong stage or smoke checkpoint before any model
+inference. Output files include manifest/model/
 checkpoint identifiers, exact building IDs and labels, A-D choices, four-class
 probabilities, per-class and per-disaster metrics with denominators. The
 probabilities are softmax preferences, not calibrated correctness probabilities.
@@ -121,4 +114,9 @@ python scripts/plot_specialist.py --training-only
 ```
 
 The figure and compact histories are committed in `artifacts/xbd_shared_v1/`.
-Test evaluation remains pending; these validation values are not test scores.
+On the balanced 400-building test, the frozen-backbone model reached 0.5025
+accuracy (201/400) and 0.4960 macro-F1. The fine-tuned model reached 0.5325
+accuracy (213/400) and 0.5261 macro-F1. The two predictions CSVs, metric
+JSONs, confusion matrices, comparison table, and selected example sheet are
+also committed there. The previously stated validation values are separate
+from these test measurements.

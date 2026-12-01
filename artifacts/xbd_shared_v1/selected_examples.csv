@@ -1,0 +1,9 @@
+building_id,true_label,predicted_label,correct,confidence
+hurricane-florence_00000028:88841886-6f4f-4949-b969-f618c710eb18,no damage,no damage,True,0.4830930829048157
+hurricane-florence_00000008:c53bdc5d-a5a6-41dc-8e41-765a95d3d5bb,no damage,minor damage,False,0.5210341215133667
+hurricane-harvey_00000147:6cc689e0-5355-4b74-b1db-cd412b37a4b0,minor damage,minor damage,True,0.4498710632324219
+hurricane-florence_00000446:7a55bd20-d647-42f2-9a67-87ece2881322,minor damage,no damage,False,0.7583153247833252
+hurricane-florence_00000114:4aeff1cb-1773-44d9-99e3-c81a8d74c8bf,major damage,major damage,True,0.8965492844581604
+hurricane-florence_00000106:4431f0f8-17a5-4341-9fd5-ccadbb271263,major damage,destroyed,False,0.6791322827339172
+hurricane-matthew_00000133:f14e46ce-8c8b-4e82-a73d-dbe4e5934726,destroyed,destroyed,True,0.49574005603790283
+hurricane-florence_00000282:2628639d-52e9-435e-be79-ef2dfed32a4c,destroyed,no damage,False,0.42686328291893005
