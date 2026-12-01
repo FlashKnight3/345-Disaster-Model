@@ -16,6 +16,7 @@ class Building:
     true_label: str
     split: str
     disaster_type: str | None = None
+    scene_id: str | None = None
 
 
 def read_manifest(path: str | Path) -> Iterator[Building]:
@@ -36,4 +37,5 @@ def read_manifest(path: str | Path) -> Iterator[Building]:
                 true_label=label,
                 split=record["split"],
                 disaster_type=record.get("disaster_type"),
+                scene_id=record.get("scene_id"),
             )

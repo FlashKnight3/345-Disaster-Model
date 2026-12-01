@@ -1,0 +1,4 @@
+# Keep canonical manifest fingerprints stable on Windows and macOS.
+*.jsonl text eol=lf
+manifests/**/test_200_ids.txt text eol=lf
+manifests/**/split_config.json text eol=lf

@@ -1,0 +1,4 @@
+Verified 4800 buildings across 1594 scenes.
+Sorted ID SHA-256 (UTF-8, each ID terminated by LF)
+400-building test  87cce165e4c7e5672a1dc1237c4c92aae1b7d341bffa26c6620db2308c4442c7
+200-building test  343c8ab7e8e70a8e728e33fc2e82e70086449ec8e010c8214b1868a3b91b748a
