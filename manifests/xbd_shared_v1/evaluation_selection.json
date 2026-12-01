@@ -1,0 +1,7 @@
+{
+  "manifest_id": "xbd_shared_v1",
+  "active_test_size": 400,
+  "decision_basis": "training_only_runtime",
+  "benchmark_reference": "results/qwen-t4-benchmark/run.json",
+  "active_test_ids_sha256": "87cce165e4c7e5672a1dc1237c4c92aae1b7d341bffa26c6620db2308c4442c7"
+}
