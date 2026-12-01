@@ -173,8 +173,8 @@ def generate(root, out, crop_dir, pilot_path, legacy_dir, seed=345, plan_only=Fa
             row = {"manifest_id": MANIFEST_ID, "building_id": candidate.building_id,
                    "scene_id": candidate.building_id.split(":", 1)[0],
                    "disaster_type": candidate.disaster_type, "true_label": candidate.true_label,
-                   "split": split, "pre_image": os.path.relpath(crop_dir / pre, out),
-                   "post_image": os.path.relpath(crop_dir / post, out)}
+                   "split": split, "pre_image": Path(os.path.relpath(crop_dir / pre, out)).as_posix(),
+                   "post_image": Path(os.path.relpath(crop_dir / post, out)).as_posix()}
             rows[split].append(row)
             hashes = {"building_id": candidate.building_id}
             for key in ("pre_image", "post_image"):
