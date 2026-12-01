@@ -115,6 +115,32 @@ def _crop_box(bounds, image_size, crop_size, padding):
     return left, top, left + crop_size, top + crop_size
 
 
+def write_candidate_crops(
+    candidate: Candidate, crops_dir: Path, crop_size: int = 256, padding: int = 24,
+) -> tuple[str, str]:
+    """Write the same marked pre/post crops used by the midterm pipeline."""
+    identifier = hashlib.sha256(candidate.building_id.encode()).hexdigest()[:16]
+    names = (f"{identifier}-pre.png", f"{identifier}-post.png")
+    crops_dir.mkdir(parents=True, exist_ok=True)
+    with Image.open(candidate.pre_image) as pre_source, Image.open(candidate.post_image) as post_source:
+        if pre_source.size != post_source.size:
+            raise ValueError(f"Image dimensions differ: {candidate.building_id}")
+        for source, name, bounds in (
+            (pre_source, names[0], candidate.pre_bounds),
+            (post_source, names[1], candidate.post_bounds),
+        ):
+            box = _crop_box(bounds, source.size, crop_size, padding)
+            if box is None:
+                raise ValueError(f"Building does not fit the crop: {candidate.building_id}")
+            crop = source.convert("RGB").crop(box)
+            target_box = tuple(round(value - offset) for value, offset in zip(
+                bounds, (box[0], box[1], box[0], box[1])
+            ))
+            ImageDraw.Draw(crop).rectangle(target_box, outline="yellow", width=3)
+            crop.save(crops_dir / name)
+    return names
+
+
 def prepare_sample(
     xbd_root: Path,
     output_dir: Path,

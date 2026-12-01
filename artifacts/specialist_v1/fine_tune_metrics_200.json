@@ -1,0 +1,63 @@
+{
+  "n": 200,
+  "accuracy": 0.635,
+  "macro_f1": 0.6287806242376756,
+  "per_class": {
+    "no damage": {
+      "precision": 0.6481481481481481,
+      "recall": 0.7,
+      "f1": 0.673076923076923,
+      "support": 50
+    },
+    "minor damage": {
+      "precision": 0.5641025641025641,
+      "recall": 0.44,
+      "f1": 0.49438202247191015,
+      "support": 50
+    },
+    "major damage": {
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "support": 50
+    },
+    "destroyed": {
+      "precision": 0.7017543859649122,
+      "recall": 0.8,
+      "f1": 0.7476635514018691,
+      "support": 50
+    }
+  },
+  "confusion_matrix": [
+    [
+      35,
+      10,
+      1,
+      4
+    ],
+    [
+      7,
+      22,
+      16,
+      5
+    ],
+    [
+      7,
+      5,
+      30,
+      8
+    ],
+    [
+      5,
+      2,
+      3,
+      40
+    ]
+  ],
+  "label_order": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ]
+}

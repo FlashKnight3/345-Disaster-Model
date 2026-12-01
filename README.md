@@ -1,5 +1,7 @@
 # Disaster damage and conflicting text
 
+Project team: Rayaan Damani and Prad Chebolu (Rice University, COMP 345).
+
 This is our COMP 345 project on building damage assessment. We give Qwen3-VL a satellite image from before a disaster and one from after it, then ask for one of four damage labels: no damage, minor damage, major damage, or destroyed. The images and building labels come from xBD.
 
 We want to see whether adding a written claim changes the model's answer, especially when the claim disagrees with the images.
@@ -37,3 +39,24 @@ open results/demo/showcase.html
 The image crops and result files are ignored by Git, so a fresh clone will not include them. To prepare data and run the model yourself, follow [the midterm runbook](docs/midterm-demo.md). You will need the labeled xBD training archive from [xView2](https://xview2.org/dataset). The first model run also downloads Qwen3-VL weights.
 
 The main commands are in `scripts/`: `prepare_demo.py` makes building crops, `run_demo.py` scores the four conditions, and `build_showcase.py` creates the HTML page. The code they use is in `src/disaster_model/`. Our broader study plan is in [docs/experiment-plan.md](docs/experiment-plan.md).
+
+## Final supervised image-only baseline
+
+For the final project, we trained a paired-image specialist on a new
+scene-separated xBD split. It uses one shared ImageNet-pretrained ResNet18
+encoder for both 256 x 256 marked crops and a learned four-class damage head.
+We trained the head with the encoder frozen, then fine-tuned its final residual
+block. On the same held-out 400-building set reserved for the Qwen experiments,
+the head-only version scored **0.5795 macro-F1 / 58.75% accuracy** and the
+partially fine-tuned version scored **0.6307 macro-F1 / 63.5% accuracy**.
+These are results for a class-balanced test set, not the natural class mix.
+
+The [shared split manifests](manifests/specialist_v1/README.md) include the
+exact test building IDs and a fixed 200-building fallback. The compact
+[saved predictions and metrics](artifacts/specialist_v1/README.md) are suitable
+for a results script without running inference. See the
+[specialist runbook](docs/specialist-runbook.md) for training, evaluation,
+figures, and one-example live inference commands. Generated crops and model
+checkpoints remain local because they are too large for the Git repository.
+An [upload-ready model card](hf_model_card/README.md) is included for the
+optional Hugging Face extra credit; no weights or imagery have been published.
