@@ -1,0 +1,25 @@
+{
+  "test_manifest": "manifests/specialist_v1/test.jsonl",
+  "test_manifest_sha256": "8a749f23ddec7aaf99e582c4f1e61aee2136ab1beb9ce484a2205869c8b5a1a4",
+  "test_building_count": 400,
+  "label_order": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "models": {
+    "head": {
+      "macro_f1": 0.5794952027981594,
+      "accuracy": 0.5875,
+      "checkpoint_sha256": "e8e990b740b2b61aa9c2bd9f344c162f941a2777ad9578106137616282fdbdf6",
+      "checkpoint_epoch": 8
+    },
+    "fine_tune": {
+      "macro_f1": 0.6306882170266158,
+      "accuracy": 0.635,
+      "checkpoint_sha256": "86e377f692694358607e66bc59707f23ba3aa9f62dfbb9cfd1c92ad57717bd74",
+      "checkpoint_epoch": 8
+    }
+  }
+}

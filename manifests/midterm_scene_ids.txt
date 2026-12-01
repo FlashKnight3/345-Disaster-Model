@@ -1,0 +1,13 @@
+# Scenes used in the 12-building midterm demo; keep them out of final validation/test.
+hurricane-harvey_00000426
+hurricane-harvey_00000433
+hurricane-matthew_00000095
+hurricane-matthew_00000307
+hurricane-michael_00000120
+hurricane-michael_00000207
+mexico-earthquake_00000018
+palu-tsunami_00000054
+palu-tsunami_00000182
+santa-rosa-wildfire_00000063
+santa-rosa-wildfire_00000170
+socal-fire_00001176

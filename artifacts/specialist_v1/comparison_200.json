@@ -1,0 +1,14 @@
+{
+  "n": 200,
+  "manifest": "manifests/specialist_v1/test_200.jsonl",
+  "models": {
+    "head": {
+      "accuracy": 0.575,
+      "macro_f1": 0.5660748414119191
+    },
+    "fine_tune": {
+      "accuracy": 0.635,
+      "macro_f1": 0.6287806242376756
+    }
+  }
+}
