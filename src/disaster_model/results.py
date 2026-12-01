@@ -10,9 +10,12 @@ def result_row(
     condition: Condition,
     baseline: Prediction,
     prediction: Prediction,
+    *,
+    replacement: Building | None = None,
 ) -> dict:
-    has_text = condition.text_claim is not None
-    return {
+    has_claim = condition.text_claim is not None
+    has_text = has_claim or condition.evidence_text is not None
+    row = {
         "building_id": building.building_id,
         "split": building.split,
         "disaster_type": building.disaster_type,
@@ -31,5 +34,17 @@ def result_row(
         "changed_toward_text": (
             prediction.label == condition.text_claim
             and baseline.label != condition.text_claim
-        ) if has_text else None,
+        ) if has_claim else None,
     }
+    if condition.template_id is not None:
+        row.update(template_id=condition.template_id, evidence_text=condition.evidence_text)
+    if building.scene_id is not None or replacement is not None:
+        row["scene_id"] = building.scene_id
+    if replacement is not None:
+        row.update(
+            replacement_building_id=replacement.building_id,
+            replacement_scene_id=replacement.scene_id,
+            replacement_true_label=replacement.true_label,
+            claim_matches_replacement=condition.text_claim == replacement.true_label,
+        )
+    return row
