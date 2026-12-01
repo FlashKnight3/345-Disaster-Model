@@ -1,3 +1,5 @@
+> Historical seed-346 exploratory run. Superseded for the final shared comparison by `manifests/xbd_shared_v1/`. These results/checkpoints must not be presented as canonical seed-345 results.
+
 # Shared final building split (version 1)
 
 These manifests are the common building set for the supervised classifier and

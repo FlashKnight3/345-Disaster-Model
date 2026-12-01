@@ -128,10 +128,16 @@ def example_sheet(artifacts: Path, manifest: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifacts", type=Path, default=Path("artifacts/specialist_v1"))
-    parser.add_argument("--histories", type=Path, default=Path("results/specialist_v1"))
-    parser.add_argument("--test", type=Path, default=Path("manifests/specialist_v1/test.jsonl"))
+    parser.add_argument("--artifacts", type=Path, default=Path("artifacts/xbd_shared_v1"))
+    parser.add_argument("--histories", type=Path, default=Path("results/xbd_shared_v1"))
+    parser.add_argument("--test", type=Path, default=Path("manifests/xbd_shared_v1/test.jsonl"))
+    parser.add_argument("--training-only", action="store_true", help="Plot only train/validation curves without reading test metrics or images")
     args = parser.parse_args()
+    args.artifacts.mkdir(parents=True, exist_ok=True)
+    if args.training_only:
+        training_curves(args.artifacts, args.histories)
+        print(f"Saved training/validation curves to {args.artifacts}")
+        return
     metrics = {
         stage: json.loads((args.artifacts / f"{stage}_metrics.json").read_text())
         for stage in ("head", "fine_tune")

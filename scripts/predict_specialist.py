@@ -8,13 +8,14 @@ import time
 import torch
 
 from disaster_model.conditions import DAMAGE_LABELS
+from disaster_model.evaluation_policy import require_checkpoint_provenance, require_test_selection
 from disaster_model.specialist import PairedCropDataset, PairedResNet18
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, default=Path("results/specialist_v1/fine_tune_best.pt"))
-    parser.add_argument("--manifest", type=Path, default=Path("manifests/specialist_v1/test.jsonl"))
+    parser.add_argument("--checkpoint", type=Path, default=Path("results/xbd_shared_v1/fine_tune_best.pt"))
+    parser.add_argument("--manifest", type=Path, default=Path("manifests/xbd_shared_v1/train.jsonl"))
     parser.add_argument("--index", type=int, default=0, help="Fixed example index for the recitation demo")
     parser.add_argument("--building-id", help="Choose an exact building instead of --index")
     parser.add_argument("--device", choices=("auto", "cpu", "mps", "cuda"), default="auto")
@@ -32,6 +33,10 @@ def main() -> None:
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     if checkpoint["config"]["label_order"] != list(DAMAGE_LABELS):
         raise ValueError("Checkpoint label order is incompatible")
+    canonical = json.loads((args.manifest.parent / "split_config.json").read_text())
+    require_checkpoint_provenance(checkpoint["config"], canonical)
+    if dataset.rows[index]["split"] == "test":
+        require_test_selection(args.manifest.parent, args.manifest)
     model = PairedResNet18(pretrained=False)
     model.load_state_dict(checkpoint["state_dict"])
     model.set_stage(checkpoint["stage"])

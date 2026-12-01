@@ -7,6 +7,8 @@ tags:
   - pytorch
 ---
 
+> Historical seed-346 exploratory run. Superseded for the final shared comparison by `manifests/xbd_shared_v1/`. These results/checkpoints must not be presented as canonical seed-345 results.
+
 # Paired ResNet18 xBD building damage classifier
 
 This model was trained by **Rayaan Damani and Prad Chebolu** for a Rice

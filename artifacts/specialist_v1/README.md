@@ -1,3 +1,5 @@
+> Historical seed-346 exploratory run. Superseded for the final shared comparison by `manifests/xbd_shared_v1/`. These results/checkpoints must not be presented as canonical seed-345 results.
+
 # Specialist result files for the final project
 
 These are **actual saved outputs** from the frozen-head and partially

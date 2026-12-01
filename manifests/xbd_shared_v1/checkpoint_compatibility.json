@@ -1,0 +1,43 @@
+{
+  "legacy_checkpoint_compatible": false,
+  "legacy_manifests_present": true,
+  "legacy_seed": 346,
+  "legacy_test_results_status": "exploratory; not canonical shared evaluation",
+  "overlap": {
+    "test": {
+      "old_test": {
+        "new_buildings_in_exposed_groups": 86,
+        "same_buildings": 33,
+        "same_related_groups": 22
+      },
+      "old_train": {
+        "new_buildings_in_exposed_groups": 280,
+        "same_buildings": 177,
+        "same_related_groups": 71
+      },
+      "old_validation": {
+        "new_buildings_in_exposed_groups": 31,
+        "same_buildings": 14,
+        "same_related_groups": 14
+      }
+    },
+    "validation": {
+      "old_test": {
+        "new_buildings_in_exposed_groups": 121,
+        "same_buildings": 39,
+        "same_related_groups": 26
+      },
+      "old_train": {
+        "new_buildings_in_exposed_groups": 185,
+        "same_buildings": 127,
+        "same_related_groups": 88
+      },
+      "old_validation": {
+        "new_buildings_in_exposed_groups": 80,
+        "same_buildings": 42,
+        "same_related_groups": 18
+      }
+    }
+  },
+  "retraining_required": true
+}

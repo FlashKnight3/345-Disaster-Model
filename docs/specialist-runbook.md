@@ -1,112 +1,124 @@
-# Supervised paired-image specialist: final runbook
+# Canonical paired-image specialist runbook
 
-This classifier is a learned, image-only baseline for the Qwen text-versus-image
-experiment. It uses the same 256 x 256 before/after marked building crops as
-Qwen. The midterm 12-building run remains separate and unchanged.
+The final comparison uses `manifests/xbd_shared_v1`, seed 345. See the
+[canonical split README](../manifests/xbd_shared_v1/README.md) for exact IDs,
+checksums, source/crop regeneration, grouping checks and prior-run exposure.
+`specialist_v1` is a historical seed-346 exploratory run; its checkpoints are
+incompatible with the canonical holdout and its test scores are not final results.
 
-## Architecture and data
+## Architecture and fixed training protocol
 
-One ImageNet-pretrained ResNet18 encoder processes the pre-disaster and
-post-disaster crop with **shared weights**. Its 1,000-class layer is replaced by
-identity, producing two 512-dimensional feature vectors. Their concatenation
-passes through `Linear(1024,256) -> ReLU -> Dropout(0.3) -> Linear(256,4)`.
-The four outputs are logits in this exact order: no damage, minor damage, major
-damage, destroyed. The network has 11,439,940 parameters total. The head-only
-stage trains 263,428; the final-block stage trains 8,652,036. Batch-normalization
-running statistics and affine parameters stay frozen in both stages.
+One shared ImageNet `ResNet18_Weights.IMAGENET1K_V1` encoder processes both
+marked 256x256 images. Concatenate pre then post 512-dimensional vectors and
+apply `Linear(1024,256) -> ReLU -> Dropout(0.3) -> Linear(256,4)`.
+Label order is no damage, minor damage, major damage, destroyed (A/B/C/D).
+Convert RGB values to [0,1] and normalize with ImageNet mean
+[0.485,0.456,0.406] and std [0.229,0.224,0.225]. Keep all 256 pixels; no
+224-pixel center crop. Training uses matching random 90-degree rotations and
+horizontal/vertical flips on each pre/post pair. Validation/test use no augmentation.
 
-The split is described in [the shared manifest README](../manifests/specialist_v1/README.md).
-There are 4,000 class-balanced training buildings, 400 validation buildings,
-and 400 held-out test buildings. The first 12 pilot scenes and geographically
-linked scenes are in the training pool, never validation or test. All split
-assignments occur at scene-group level. The `test_200.jsonl` fallback is a
-predeclared subset of the 400 test buildings. The split seed is 346. The
-training set's class balance makes unweighted cross-entropy appropriate.
+Train the head for up to 10 epochs (AdamW lr 1e-3, weight decay 1e-4), then
+start partial fine-tuning from the best head checkpoint for up to 8 epochs
+(head lr 1e-4, layer4 lr 1e-5, weight decay 1e-4). Batch size is 32, training
+seed 345, patience 3. Both stages select strictly by validation macro-F1. Save
+the head checkpoint independently before unfreezing only layer4 and the head.
+Batch-normalization running statistics AND affine parameters stay frozen in
+both stages. Balanced training uses unweighted cross-entropy. These settings
+were retained from the earlier implementation, without tuning on new test scores.
 
-The original 256-pixel crops are normalized using ImageNet mean
-`[0.485, 0.456, 0.406]` and standard deviation `[0.229, 0.224, 0.225]`.
-Training applies the same random 90-degree rotation and horizontal/vertical
-flips to each before/after pair. Validation and test use no augmentation.
-There is no 224-pixel center crop, so the model receives the full view that
-Qwen receives. The yellow box marks the target and is not a damage label.
+## Install and restore data
 
-## Reproduce locally
+Use a separate environment. The corrected Mac run uses Python 3.14,
+Pillow 13.0.0, PyTorch 2.15.0, torchvision 0.29.2 and Apple MPS.
+Exact bitwise replication across hardware/library versions is not guaranteed.
 
-Use Python 3.10 or newer. The local Mac run used Python 3.10.5, PyTorch 2.14.1,
-torchvision 0.29.1, and MPS on an Apple M3 Pro with 36 GB unified memory.
-ResNet18 ImageNet weights are downloaded on the first head-training run; the
-official file is approximately 45 MB and its SHA-256 in this run was
-`f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec`.
-The xBD training archive must be placed at `data/raw/train/{images,labels}`.
-The source imagery is not in Git.
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m pip install Pillow==13.0.0 torch==2.15.0 torchvision==0.29.2
+python scripts/prepare_shared_split.py --xbd-root data/raw/train --crops-only
+python scripts/check_shared_manifest.py
+```
+
+Place the xBD archive at `data/raw/train/{images,labels}` first. Source imagery,
+generated crops, local weight cache and checkpoints are ignored by Git.
+
+## Train and select checkpoints
+
+```bash
+python scripts/train_specialist.py --stage head --output results/xbd_shared_v1 --epochs 10 --batch-size 32 --seed 345 --device mps
+python scripts/train_specialist.py --stage fine_tune --init-checkpoint results/xbd_shared_v1/head_best.pt --output results/xbd_shared_v1 --epochs 8 --batch-size 32 --seed 345 --device mps
+```
+
+`--device auto` chooses CUDA, MPS, then CPU on another machine. Use a new
+`--output` directory for an intentional rerun; existing checkpoints/history are
+never overwritten. Fine-tuning validates the head's training/validation hashes.
+Fresh full checkpoints include `manifest_id`, `split_seed`, training and
+validation manifest hashes, epoch and validation macro-F1. They cannot be
+substituted with seed-346 or pilot checkpoints.
+
+`artifacts/xbd_shared_v1/` contains the compact canonical training histories
+and checkpoint metadata after training. No canonical test predictions or
+metrics are saved until Rayaan's runtime decision is recorded.
+
+## Test evaluation stays locked
+
+Rayaan must first benchmark Qwen on training examples and confirm 400 versus
+200. Share the resulting selection record between projects. Only after his
+confirmation, record the actual timing-report reference:
+
+```bash
+python scripts/select_shared_test.py --size 400 --benchmark-reference PATH_OR_LINK_TO_TRAINING_TIMING_REPORT
+```
+
+Use 200 if that is the runtime decision. This creates an exclusive selection
+record and never changes either fixed candidate set. Then evaluate both
+checkpoints together on the selected manifest once:
+
+```bash
+python scripts/evaluate_specialist.py --test manifests/xbd_shared_v1/test.jsonl --output artifacts/xbd_shared_v1
+```
+
+For active size 200, substitute `test_200.jsonl`. The evaluator rejects an
+unselected size, mismatched train/validation provenance, wrong stage or smoke
+checkpoint before any model inference. Output files include manifest/model/
+checkpoint identifiers, exact building IDs and labels, A-D choices, four-class
+probabilities, per-class and per-disaster metrics with denominators. The
+probabilities are softmax preferences, not calibrated correctness probabilities.
+Report balanced-test accuracy as balanced-sample accuracy; do not imply the
+natural xBD class distribution or generalization to every disaster type.
+
+## Safe one-example inference
+
+The default live example is a TRAINING building so it can be checked before
+test selection:
+
+```bash
+python scripts/predict_specialist.py --checkpoint results/xbd_shared_v1/fine_tune_best.pt --manifest manifests/xbd_shared_v1/train.jsonl --index 0 --device mps
+```
+
+A test example is blocked until its candidate set has been selected. The model
+and xBD imagery must be available on the demonstration machine; weights are
+not committed to Git. The original seed-346 checkpoints remain in the original
+checkout and are not overwritten by this corrected run.
+
+## Verified corrected run
+
+Head training completed 9 epochs in 251.7
+seconds, selecting epoch 6 (validation macro-F1 0.604131).
+Partial fine-tuning completed 8 epochs in 255.5
+seconds, selecting epoch 5 (validation macro-F1 0.649893).
+Both used MPS. The recorded model-state audit confirms frozen BN statistics and
+affine parameters, a fully frozen head-stage backbone, and fine-tuning changes
+restricted to layer4 and the head. A one-training-building live inference passed.
+
+Generate training/validation curves without test access using:
 
 ```bash
 python -m pip install -e '.[analysis]'
-python scripts/prepare_specialist.py --plan-only
-python scripts/prepare_specialist.py
-python scripts/train_specialist.py --stage head --output results/specialist_v1 --epochs 10 --batch-size 32
-python scripts/train_specialist.py --stage fine_tune --init-checkpoint results/specialist_v1/head_best.pt --output results/specialist_v1 --epochs 8 --batch-size 32
-python scripts/evaluate_specialist.py --test manifests/specialist_v1/test.jsonl --output results/specialist_recheck
-python scripts/subset_specialist_results.py
-python scripts/plot_specialist.py
+python scripts/plot_specialist.py --training-only
 ```
 
-The scripts choose CUDA, then MPS, then CPU automatically. The `results/`
-checkpoint directory and `data/` crops are ignored by Git. To rerun evaluation
-without retraining, supply local checkpoint paths with `--head-checkpoint` and
-`--fine-checkpoint`. The evaluator refuses to overwrite existing results, so
-the example saves the repeat run under ignored `results/specialist_recheck/`.
-The subsequent subset and plot commands use the committed primary results in
-`artifacts/specialist_v1/`. All saved numerical files there are compact and
-intended for Git.
-
-**Live inference demonstration** (one fixed test example, no training):
-
-```bash
-python scripts/predict_specialist.py --checkpoint results/specialist_v1/fine_tune_best.pt --manifest manifests/specialist_v1/test.jsonl --index 0
-```
-
-The one-image-pair command needs the local checkpoint and prepared crop files.
-It displays the xBD label only for comparison after inference. In this run,
-head training took 306.5 seconds and final-block fine-tuning took 275.1 seconds
-on MPS. These times exclude data preparation and first-time weight download.
-
-## Actual held-out results
-
-| Model | Selected validation macro-F1 | Test accuracy | Test macro-F1 |
-| --- | ---: | ---: | ---: |
-| Frozen backbone, trained head | 0.5716 | 0.5875 (235/400) | 0.5795 |
-| Final block fine-tuned | 0.6082 | 0.6350 (254/400) | 0.6307 |
-
-The test contains 100 buildings per class. On the 200-building predeclared
-fallback, the head-only model achieved accuracy 0.575 and macro-F1 0.566; the
-fine-tuned model achieved accuracy 0.635 and macro-F1 0.629. The official
-numbers, exact checkpoint hashes, per-class scores, and confusion matrices
-are in `artifacts/specialist_v1/`. Report the 400-building results as primary;
-compare to Qwen only on identical building IDs. The four-class softmax
-confidence is not a calibrated probability of being correct.
-
-## Files and limitations
-
-- `{head,fine_tune}_predictions.csv`: one row per test building, keyed by
-  `building_id` and `scene_id`; includes `disaster_type`, `true_label`,
-  `predicted_label`, `confidence`, and probabilities `p_no_damage`,
-  `p_minor_damage`, `p_major_damage`, `p_destroyed`.
-- `{head,fine_tune}_metrics.json`: n, accuracy, macro-F1, per-class
-  precision/recall/F1/support, confusion matrix, disaster-type breakdown,
-  parameter counts, checkpoint epoch/hash, device, and evaluation time.
-- `comparison.json` and `comparison_table.csv`: concise two-model summary.
-- `{head,fine_tune}_history.json`: every epoch's training and validation loss,
-  accuracy, macro-F1, configuration, and runtime.
-- `*_200.*`: exact fallback-subset results; no second model inference.
-- `training_curves.png`, `*_confusion.png`, `selected_examples.jpg`, and
-  `selected_examples.csv`: report-ready figures and deterministic illustrative
-  examples (one correct and one error from each class).
-
-Many buildings are small or partly obscured, and the dataset's labels and
-disaster types are unevenly distributed. A balanced 400-building test supports
-class comparison but does not estimate accuracy under the naturally imbalanced
-xBD distribution. Per-disaster results with small denominators are descriptive.
-The geographic grouping uses labeled polygon extents, so it reduces but cannot
-prove the absence of every possible unlabeled tile overlap. Training seeds are
-fixed, but exact bitwise replication across hardware is not guaranteed.
+The figure and compact histories are committed in `artifacts/xbd_shared_v1/`.
+Test evaluation remains pending; these validation values are not test scores.

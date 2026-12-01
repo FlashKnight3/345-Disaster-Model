@@ -1,0 +1,11 @@
+{
+  "verified_buildings": 4800,
+  "verified_scenes": 1823,
+  "verified_related_groups": 858,
+  "verified_geographic_pairs": 1413,
+  "midterm_scenes": 12,
+  "midterm_related_scenes_train_only": 220,
+  "400_test_id_sha256": "87cce165e4c7e5672a1dc1237c4c92aae1b7d341bffa26c6620db2308c4442c7",
+  "200_test_id_sha256": "343c8ab7e8e70a8e728e33fc2e82e70086449ec8e010c8214b1868a3b91b748a",
+  "all_crop_hashes_verified": true
+}

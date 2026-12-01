@@ -1,69 +1,75 @@
-# Handoff for the shared Qwen run and root `results.py`
+# Rayaan handoff: canonical xbd_shared_v1
 
-The specialist training and one-time test evaluation are complete on branch
-`prad/tasks`. The 12-building midterm files were not changed.
+Use `manifests/xbd_shared_v1/` (seed 345), not the earlier seed-346
+`specialist_v1` directory. The [canonical README](../manifests/xbd_shared_v1/README.md)
+contains the exact checker output, both checksums, schemas, source/crop access
+and regeneration commands, scene grouping limitations, and overlap audit.
 
-## Shared test set
+## Files ready for the Qwen runner
 
-- **Primary:** `manifests/specialist_v1/test.jsonl`, 400 buildings / 100 per
-  damage class. Ordered building-ID SHA-256 (in `split_config.json`):
-  `afb95843d76a8bbbaea2e29ab799d63006e65bb9b219f85c58fa656ec7b67a2e`.
-- **Predeclared fallback:** `manifests/specialist_v1/test_200.jsonl`, exactly
-  50 per class and a subset of the primary test.
-- Rows include the Qwen-compatible `building_id`, `pre_image`, `post_image`,
-  `true_label`, `disaster_type`, and `split`, plus `scene_id`. Paths resolve
-  relative to the manifest. The local generated crops are under ignored
-  `data/processed/specialist_v1/crops/`.
-- The test buildings and related geographic scene groups are disjoint from
-  specialist training and validation. All 12 midterm pilot scenes were placed
-  in the training pool, not the final test.
+- `train.jsonl`: 4,000 balanced buildings; source for runtime benchmarking.
+- `validation.jsonl`: 400 balanced buildings; classifier checkpoint selection.
+- `test.jsonl`: fixed 400-building candidate, 100 per damage class.
+- `test_200_ids.txt`: sorted fixed fallback IDs, one per LF-terminated line.
+- `test_200.jsonl`: the same fallback as a ready-to-read manifest, 50 per class.
+- `scene_groups.jsonl`: all eligible scene/group assignments and midterm flags.
+- `split_config.json`: seed, settings, class/disaster counts, checksums, source
+  annotation hashes, generation command and initially pending test selection.
+- `crop_hashes.jsonl`: exact PNG and RGB-pixel checksums for both crops per ID.
+- `checkpoint_compatibility.json`, `verification.json`, `checker_output.txt`:
+  overlap findings and independent verification results.
 
-Use one of these exact manifests for every final Qwen condition. If Qwen only
-finishes 200, use the **same** 200 IDs in any model comparison; do not compare
-Qwen's 200 with the specialist's 400. The old 12-building midterm numbers are
-separate pilot observations.
+Rows have `manifest_id`, `building_id`, `scene_id`, `true_label`, `disaster_type`,
+`split`, `pre_image`, `post_image`. Crop paths are relative to the manifest.
+Split names match your checker: train / validation / test. Label order is
+no damage / minor damage / major damage / destroyed (A/B/C/D).
 
-## Saved specialist results
+Your checker commit 9be4712 has been cherry-picked and passes. Both sorted-ID
+SHA-256 values match split_config.json using UTF-8 and a final LF after every
+ID. All 12 midterm scenes and their full related groups (220 scenes) are
+train-only. Our additional verification checks all detected geographic pairs
+and every generated crop hash; annotated bounds do not prove full-footprint
+imagery non-overlap.
 
-`artifacts/specialist_v1/` is intended for Git. Key files:
+## Runtime decision still pending
 
-| File | Use |
-| --- | --- |
-| `head_metrics.json`, `fine_tune_metrics.json` | Exact 400-building numerical results |
-| `head_predictions.csv`, `fine_tune_predictions.csv` | One row per shared building; join on `building_id` |
-| `head_metrics_200.json`, `fine_tune_metrics_200.json` | Exact 200-building fallback metrics |
-| `head_predictions_200.csv`, `fine_tune_predictions_200.csv` | Fallback join files |
-| `comparison_table.csv`, `training_curves.png`, `*_confusion.png` | Report and slides |
+Please benchmark Qwen using TRAINING examples and send the active size and
+timing-report reference. Both candidates are fixed; neither project should
+run canonical test inference until that decision is shared and recorded.
+The current protocol uses 400 if all five conditions plus 25% runtime allowance
+fit four hours; otherwise use the predetermined 200. Resolve runtime first if
+200 also does not fit. Do not choose based on metrics or inspect test outputs
+to make the size decision.
 
-The primary 400-building results are:
+After your confirmation, create and share `evaluation_selection.json` using
+`scripts/select_shared_test.py`. Only evaluate that candidate. The classifier
+will refuse test evaluation before selection or with a mismatched checkpoint.
 
-| Model | Accuracy | Macro-F1 |
-| --- | ---: | ---: |
-| Frozen ResNet18 backbone + trained head | 0.5875 (235/400) | 0.5795 |
-| Final ResNet18 block partially fine-tuned | 0.6350 (254/400) | 0.6307 |
+## Classifier correction and prediction contract
 
-The per-class confusion matrices and checkpoint hashes are in the metric JSON.
-The specialist's `confidence`/`p_*` fields are four-class softmax values, not
-calibrated probabilities of correctness.
+The old classifier session already evaluated seed-346 checkpoints. They have
+training/model-selection overlap with the canonical test and cannot supply
+the final comparison. They remain explicitly historical/exploratory. Fresh
+models are trained on canonical train/validation with the same fixed settings,
+selecting by validation macro-F1. Do not use `artifacts/specialist_v1` as final
+shared results. Prior exposure also includes 33 exact canonical test buildings
+in the old evaluated test; this is disclosed, so do not claim every image is
+new to all previous runs. No canonical test metrics have been generated.
 
-## Root `results.py` integration
+After active-size selection, the paired evaluator writes
+`artifacts/xbd_shared_v1/{head,fine_tune}_predictions.csv` and corresponding
+metrics. Each CSV row includes `manifest_id`, `model_id`, `checkpoint_sha256`,
+`building_id`, `scene_id`, `disaster_type`, `split`, `true_label`,
+`predicted_choice`, `predicted_label`, `confidence`, `p_no_damage`,
+`p_minor_damage`, `p_major_damage`, `p_destroyed`. Join by exact building ID,
+check the ordered active-ID checksum and true labels, and compare against
+Qwen image-only as the primary image-only baseline. Keep all Qwen text
+conditions paired on those same IDs.
 
-The required `python results.py` must print saved numerical results **without**
-loading Qwen, loading ResNet18, or needing xBD imagery. Rayaan owns the main
-root-level script. The specialist portion can read the two metric JSON files
-directly with Python's standard library, or use
-`disaster_model.specialist_reporting.specialist_table()` after installing the
-package. The helper already prints:
-
-```text
-Supervised image-only classifier (shared held-out n=400)
-Model                                Accuracy  Macro-F1  Trainable params
-Frozen ResNet18 + trained head          0.588     0.579           263,428
-Final ResNet18 block fine-tuned         0.635     0.631         8,652,036
-```
-
-Before printing a direct Qwen-versus-specialist comparison, verify identical
-`building_id` sets and labels on both sides and state whether the denominator
-is 400 or the 200 fallback. The specialist output schema is documented in
-`artifacts/specialist_v1/README.md`. The full methods and rerun commands are
-in `docs/specialist-runbook.md`.
+For root `results.py`, canonical TEST results are pending; do not silently
+fall back to old metrics. Read compact saved canonical metrics once they
+exist, without loading models or xBD imagery. Report macro-F1, accuracy,
+per-class precision/recall/F1/support, confusion matrices and per-disaster
+counts/metrics. State that class balance is artificial. The reporting
+helper defaults to pending canonical results; explicitly requested seed-346
+output is labeled exploratory.

@@ -1,0 +1,15 @@
+{
+  "building_id": "guatemala-volcano_00000006:45c4360e-c1bc-4872-8532-95e066d00d8f",
+  "scene_id": "guatemala-volcano_00000006",
+  "true_label": "no damage",
+  "predicted_label": "no damage",
+  "four_class_softmax": {
+    "no damage": 0.8407641053199768,
+    "minor damage": 0.10053343325853348,
+    "major damage": 0.058470096439123154,
+    "destroyed": 0.0002323481603525579
+  },
+  "model_stage": "fine_tune",
+  "device": "mps",
+  "inference_seconds": 0.648
+}

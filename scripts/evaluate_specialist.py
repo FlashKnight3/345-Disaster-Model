@@ -12,8 +12,10 @@ import torch
 from torch.utils.data import DataLoader
 
 from disaster_model.conditions import DAMAGE_LABELS
+from disaster_model.evaluation_policy import require_test_selection, require_checkpoint_provenance
 from disaster_model.specialist import PairedCropDataset, PairedResNet18, parameter_counts
 from disaster_model.specialist_metrics import classification_metrics
+from disaster_model.shared_split import ids_sha256
 
 
 def sha256(path: Path) -> str:
@@ -31,9 +33,11 @@ def choose_device(requested: str) -> torch.device:
 
 
 def evaluate_one(checkpoint_path: Path, dataset: PairedCropDataset,
-                 batch_size: int, device: torch.device) -> tuple[list[dict], dict]:
+                 batch_size: int, device: torch.device, canonical: dict) -> tuple[list[dict], dict]:
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    require_checkpoint_provenance(checkpoint["config"], canonical)
     stage = checkpoint["stage"]
+    checkpoint_digest = sha256(checkpoint_path)
     if stage not in {"head", "fine_tune"} or checkpoint["config"]["smoke_test"]:
         raise ValueError(f"Not a complete specialist checkpoint: {checkpoint_path}")
     if checkpoint["config"]["label_order"] != list(DAMAGE_LABELS):
@@ -61,6 +65,10 @@ def evaluate_one(checkpoint_path: Path, dataset: PairedCropDataset,
         truths.append(truth)
         guesses.append(guess)
         rows.append({
+            "manifest_id": canonical["manifest_id"],
+            "model_id": f"paired_resnet18_{stage}",
+            "checkpoint_sha256": checkpoint_digest,
+            "predicted_choice": "ABCD"[guess],
             "building_id": source["building_id"],
             "scene_id": source["scene_id"],
             "disaster_type": source["disaster_type"],
@@ -79,9 +87,15 @@ def evaluate_one(checkpoint_path: Path, dataset: PairedCropDataset,
         by_disaster[row["disaster_type"]][0].append(truth)
         by_disaster[row["disaster_type"]][1].append(guess)
     metrics.update({
+        "manifest_id": canonical["manifest_id"],
+        "test_manifest_sha256": sha256(dataset.manifest),
+        "test_building_ids_sha256": ids_sha256(row["building_id"] for row in rows),
+        "train_manifest_sha256": checkpoint["config"]["train_manifest_sha256"],
+        "val_manifest_sha256": checkpoint["config"]["val_manifest_sha256"],
+        "class_counts": {label: sum(row["true_label"] == label for row in rows) for label in DAMAGE_LABELS},
         "stage": stage,
         "checkpoint": str(checkpoint_path),
-        "checkpoint_sha256": sha256(checkpoint_path),
+        "checkpoint_sha256": checkpoint_digest,
         "checkpoint_epoch": checkpoint["epoch"],
         "checkpoint_best_val_macro_f1": checkpoint["val_macro_f1"],
         "parameter_counts": counts,
@@ -98,13 +112,17 @@ def evaluate_one(checkpoint_path: Path, dataset: PairedCropDataset,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--test", type=Path, default=Path("manifests/specialist_v1/test.jsonl"))
-    parser.add_argument("--head-checkpoint", type=Path, default=Path("results/specialist_v1/head_best.pt"))
-    parser.add_argument("--fine-checkpoint", type=Path, default=Path("results/specialist_v1/fine_tune_best.pt"))
-    parser.add_argument("--output", type=Path, default=Path("artifacts/specialist_v1"))
+    parser.add_argument("--test", type=Path, default=Path("manifests/xbd_shared_v1/test.jsonl"))
+    parser.add_argument("--head-checkpoint", type=Path, default=Path("results/xbd_shared_v1/head_best.pt"))
+    parser.add_argument("--fine-checkpoint", type=Path, default=Path("results/xbd_shared_v1/fine_tune_best.pt"))
+    parser.add_argument("--output", type=Path, default=Path("artifacts/xbd_shared_v1"))
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--device", default="auto")
     args = parser.parse_args()
+    try:
+        canonical, selection = require_test_selection(args.test.parent, args.test)
+    except (OSError, ValueError, KeyError) as exc:
+        parser.error(str(exc))
     dataset = PairedCropDataset(args.test)
     if any(row["split"] != "test" for row in dataset.rows):
         parser.error("Evaluation manifest must contain only held-out test rows")
@@ -116,8 +134,17 @@ def main() -> None:
     outputs.append(args.output / "comparison.json")
     if any(path.exists() for path in outputs):
         parser.error("Evaluation outputs already exist; use a new output directory")
+    # Check BOTH checkpoints before either model sees the selected test images.
+    for expected_stage, checkpoint_path in zip(names, (args.head_checkpoint, args.fine_checkpoint)):
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        require_checkpoint_provenance(checkpoint["config"], canonical)
+        if checkpoint["stage"] != expected_stage or checkpoint["config"]["smoke_test"]:
+            parser.error(f"Invalid complete {expected_stage} checkpoint: {checkpoint_path}")
     device = choose_device(args.device)
     comparison = {
+        "manifest_id": canonical["manifest_id"],
+        "active_test_size": selection["active_test_size"],
+        "active_test_ids_sha256": selection["active_test_ids_sha256"],
         "test_manifest": str(args.test),
         "test_manifest_sha256": sha256(args.test),
         "test_building_count": len(dataset),
@@ -125,7 +152,7 @@ def main() -> None:
         "models": {},
     }
     for name, checkpoint_path in zip(names, (args.head_checkpoint, args.fine_checkpoint)):
-        rows, metrics = evaluate_one(checkpoint_path, dataset, args.batch_size, device)
+        rows, metrics = evaluate_one(checkpoint_path, dataset, args.batch_size, device, canonical)
         if metrics["stage"] != name:
             raise ValueError(f"Wrong stage in {checkpoint_path}")
         with (args.output / f"{name}_predictions.csv").open("w", newline="", encoding="utf-8") as file:

@@ -40,23 +40,19 @@ The image crops and result files are ignored by Git, so a fresh clone will not i
 
 The main commands are in `scripts/`: `prepare_demo.py` makes building crops, `run_demo.py` scores the four conditions, and `build_showcase.py` creates the HTML page. The code they use is in `src/disaster_model/`. Our broader study plan is in [docs/experiment-plan.md](docs/experiment-plan.md).
 
-## Final supervised image-only baseline
+## Shared final evaluation
 
-For the final project, we trained a paired-image specialist on a new
-scene-separated xBD split. It uses one shared ImageNet-pretrained ResNet18
-encoder for both 256 x 256 marked crops and a learned four-class damage head.
-We trained the head with the encoder frozen, then fine-tuned its final residual
-block. On the same held-out 400-building set reserved for the Qwen experiments,
-the head-only version scored **0.5795 macro-F1 / 58.75% accuracy** and the
-partially fine-tuned version scored **0.6307 macro-F1 / 63.5% accuracy**.
-These are results for a class-balanced test set, not the natural class mix.
+The canonical comparison uses [xbd_shared_v1](manifests/xbd_shared_v1/README.md),
+seed 345: 4,000 training buildings, 400 validation buildings, a fixed balanced
+400-building test and its predetermined balanced 200-building fallback. Entire
+related scene groups stay together; all midterm-related groups are training-only.
+Rayaan will choose the active test size from training-only Qwen timing before
+canonical test evaluation. Both projects must use the same active building IDs.
 
-The [shared split manifests](manifests/specialist_v1/README.md) include the
-exact test building IDs and a fixed 200-building fallback. The compact
-[saved predictions and metrics](artifacts/specialist_v1/README.md) are suitable
-for a results script without running inference. See the
-[specialist runbook](docs/specialist-runbook.md) for training, evaluation,
-figures, and one-example live inference commands. Generated crops and model
-checkpoints remain local because they are too large for the Git repository.
-An [upload-ready model card](hf_model_card/README.md) is included for the
-optional Hugging Face extra credit; no weights or imagery have been published.
+The earlier seed-346 specialist run is preserved in
+[historical artifacts](artifacts/specialist_v1/README.md). Its checkpoints overlap
+the canonical holdout and cannot supply the final comparison. Fresh classifiers
+are trained separately on the canonical training/validation manifests using the
+same paired ResNet18 architecture and validation macro-F1 selection. No canonical
+test scores should be reported until runtime selection and final evaluation.
+See the [handoff](docs/rayaan-handoff.md) and [runbook](docs/specialist-runbook.md).

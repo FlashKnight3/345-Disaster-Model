@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 
 
-def specialist_table(artifacts: str | Path = "artifacts/specialist_v1") -> str:
+def specialist_table(artifacts: str | Path = "artifacts/xbd_shared_v1") -> str:
     path = Path(artifacts)
+    if path.name == "xbd_shared_v1" and any(not (path / f"{stage}_metrics.json").is_file() for stage in ("head", "fine_tune")):
+        return "Canonical specialist test results pending Rayaan's active-size decision and final evaluation."
     records = []
     for stage, name in (("head", "Frozen ResNet18 + trained head"),
                         ("fine_tune", "Final ResNet18 block fine-tuned")):
@@ -13,8 +15,15 @@ def specialist_table(artifacts: str | Path = "artifacts/specialist_v1") -> str:
         records.append((name, metrics))
     if len({record["n"] for _, record in records}) != 1:
         raise ValueError("Specialist stages use different test sizes")
+    identifiers = {record.get("manifest_id") for _, record in records}
+    if len(identifiers) != 1:
+        raise ValueError("Specialist stages use different manifests")
+    canonical = identifiers == {"xbd_shared_v1"}
+    if canonical and len({record["test_building_ids_sha256"] for _, record in records}) != 1:
+        raise ValueError("Specialist stages use different test building IDs")
+    status = "canonical xbd_shared_v1" if canonical else "historical seed-346 exploratory run"
     lines = [
-        f"Supervised image-only classifier (shared held-out n={records[0][1]['n']})",
+        f"Supervised image-only classifier ({status}; n={records[0][1]['n']})",
         f"{'Model':35} {'Accuracy':>9} {'Macro-F1':>9} {'Trainable params':>17}",
     ]
     for name, metrics in records:

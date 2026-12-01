@@ -1,0 +1,49 @@
+{
+  "manifest_id": "xbd_shared_v1",
+  "split_seed": 345,
+  "label_order": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "train_buildings": 4000,
+  "validation_buildings": 400,
+  "active_test_size": null,
+  "test_status": "not evaluated; waiting for Rayaan's training-only runtime selection",
+  "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "models": {
+    "head": {
+      "checkpoint": "results/xbd_shared_v1/head_best.pt",
+      "checkpoint_sha256": "45fc101d647897247d9a678f678fddd3913beb20a6af6af5188ec23e6172f3fa",
+      "best_epoch": 6,
+      "validation_macro_f1": 0.6041314206750242,
+      "epochs_completed": 9,
+      "training_seconds": 251.68356370786205,
+      "device": "mps",
+      "train_manifest_sha256": "d18b2a7a462921bf31827a3c21fe91e97eaef85a323d5f3d59bd215c614a7491",
+      "validation_manifest_sha256": "2cf201c4bac4ab44ec3570a2d9ff9721bcf8278406d2c2e0681c3f1707906efa",
+      "frozen_bn_verified_against_imagenet": true
+    },
+    "fine_tune": {
+      "checkpoint": "results/xbd_shared_v1/fine_tune_best.pt",
+      "checkpoint_sha256": "9bb845e8194bfd82715bbea741ac622e954bb6689383886237ea63ae595acda5",
+      "best_epoch": 5,
+      "validation_macro_f1": 0.6498932620539405,
+      "epochs_completed": 8,
+      "training_seconds": 255.54353791708127,
+      "device": "mps",
+      "train_manifest_sha256": "d18b2a7a462921bf31827a3c21fe91e97eaef85a323d5f3d59bd215c614a7491",
+      "validation_manifest_sha256": "2cf201c4bac4ab44ec3570a2d9ff9721bcf8278406d2c2e0681c3f1707906efa",
+      "frozen_bn_verified_against_imagenet": true
+    }
+  },
+  "checks": {
+    "best_validation_checkpoint_selection": true,
+    "head_backbone_unchanged_from_imagenet": true,
+    "fine_tune_backbone_outside_layer4_unchanged": true,
+    "fine_tune_layer4_weights_changed": true,
+    "all_bn_statistics_and_affine_parameters_frozen": true,
+    "test_inference_run": false
+  }
+}

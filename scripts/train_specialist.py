@@ -13,6 +13,7 @@ from torch.utils.data import DataLoader
 import torchvision
 
 from disaster_model.conditions import DAMAGE_LABELS
+from disaster_model.evaluation_policy import canonical_training_config
 from disaster_model.specialist import PairedCropDataset, PairedResNet18, parameter_counts
 from disaster_model.specialist_metrics import classification_metrics
 
@@ -66,9 +67,9 @@ def file_sha256(path: Path) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=("head", "fine_tune"), required=True)
-    parser.add_argument("--train", type=Path, default=Path("manifests/specialist_v1/train.jsonl"))
-    parser.add_argument("--val", type=Path, default=Path("manifests/specialist_v1/val.jsonl"))
-    parser.add_argument("--output", type=Path, default=Path("results/specialist_v1"))
+    parser.add_argument("--train", type=Path, default=Path("manifests/xbd_shared_v1/train.jsonl"))
+    parser.add_argument("--val", type=Path, default=Path("manifests/xbd_shared_v1/validation.jsonl"))
+    parser.add_argument("--output", type=Path, default=Path("results/xbd_shared_v1"))
     parser.add_argument("--init-checkpoint", type=Path, help="Best head checkpoint for fine-tuning")
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=32)
@@ -76,7 +77,7 @@ def main() -> None:
     parser.add_argument("--lr-head", type=float, default=None)
     parser.add_argument("--lr-backbone", type=float, default=1e-5)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
-    parser.add_argument("--seed", type=int, default=346)
+    parser.add_argument("--seed", type=int, default=345)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--max-train-batches", type=int, help="Only for a smoke test")
     parser.add_argument("--max-val-batches", type=int, help="Only for a smoke test")
@@ -89,6 +90,7 @@ def main() -> None:
         args.lr_head = 1e-3 if args.stage == "head" else 1e-4
     if args.epochs < 1 or args.batch_size < 1 or args.patience < 1:
         parser.error("epochs, batch size, and patience must be positive")
+    canonical = canonical_training_config(args.train, args.val, args.train.parent)
     args.output.mkdir(parents=True, exist_ok=True)
     best_path = args.output / f"{args.stage}_best.pt"
     history_path = args.output / f"{args.stage}_history.json"
@@ -135,6 +137,8 @@ def main() -> None:
     criterion = nn.CrossEntropyLoss()
     config = {
         "stage": args.stage,
+        "manifest_id": canonical["manifest_id"],
+        "split_seed": canonical["seed"],
         "architecture": "shared ResNet18 encoder; 512+512 features; 1024-256-4 head",
         "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
         "image_size": 256,
