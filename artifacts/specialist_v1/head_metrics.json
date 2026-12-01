@@ -1,0 +1,455 @@
+{
+  "n": 400,
+  "accuracy": 0.5875,
+  "macro_f1": 0.5794952027981594,
+  "per_class": {
+    "no damage": {
+      "precision": 0.6274509803921569,
+      "recall": 0.64,
+      "f1": 0.6336633663366336,
+      "support": 100
+    },
+    "minor damage": {
+      "precision": 0.5205479452054794,
+      "recall": 0.38,
+      "f1": 0.4393063583815029,
+      "support": 100
+    },
+    "major damage": {
+      "precision": 0.5142857142857142,
+      "recall": 0.54,
+      "f1": 0.5268292682926828,
+      "support": 100
+    },
+    "destroyed": {
+      "precision": 0.6583333333333333,
+      "recall": 0.79,
+      "f1": 0.7181818181818183,
+      "support": 100
+    }
+  },
+  "confusion_matrix": [
+    [
+      64,
+      17,
+      6,
+      13
+    ],
+    [
+      18,
+      38,
+      34,
+      10
+    ],
+    [
+      12,
+      16,
+      54,
+      18
+    ],
+    [
+      8,
+      2,
+      11,
+      79
+    ]
+  ],
+  "label_order": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "stage": "head",
+  "checkpoint": "results/specialist_v1/head_best.pt",
+  "checkpoint_sha256": "e8e990b740b2b61aa9c2bd9f344c162f941a2777ad9578106137616282fdbdf6",
+  "checkpoint_epoch": 8,
+  "checkpoint_best_val_macro_f1": 0.5715989759408138,
+  "parameter_counts": {
+    "total": 11439940,
+    "trainable": 263428
+  },
+  "seconds": 3.273347874870524,
+  "device": "mps",
+  "by_disaster_type": {
+    "earthquake": {
+      "n": 5,
+      "accuracy": 0.8,
+      "macro_f1": 0.22222222222222224,
+      "per_class": {
+        "no damage": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "support": 5
+        },
+        "minor damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "major damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "destroyed": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "label_order": [
+        "no damage",
+        "minor damage",
+        "major damage",
+        "destroyed"
+      ]
+    },
+    "fire": {
+      "n": 115,
+      "accuracy": 0.7043478260869566,
+      "macro_f1": 0.37574712643678154,
+      "per_class": {
+        "no damage": {
+          "precision": 0.7407407407407407,
+          "recall": 0.6451612903225806,
+          "f1": 0.689655172413793,
+          "support": 31
+        },
+        "minor damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "major damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 11
+        },
+        "destroyed": {
+          "precision": 0.7349397590361446,
+          "recall": 0.9104477611940298,
+          "f1": 0.8133333333333332,
+          "support": 67
+        }
+      },
+      "confusion_matrix": [
+        [
+          20,
+          2,
+          0,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          3,
+          1,
+          0,
+          7
+        ],
+        [
+          4,
+          1,
+          1,
+          61
+        ]
+      ],
+      "label_order": [
+        "no damage",
+        "minor damage",
+        "major damage",
+        "destroyed"
+      ]
+    },
+    "flooding": {
+      "n": 145,
+      "accuracy": 0.5448275862068965,
+      "macro_f1": 0.3853302097278001,
+      "per_class": {
+        "no damage": {
+          "precision": 0.5909090909090909,
+          "recall": 0.6666666666666666,
+          "f1": 0.6265060240963856,
+          "support": 39
+        },
+        "minor damage": {
+          "precision": 0.4375,
+          "recall": 0.1590909090909091,
+          "f1": 0.23333333333333334,
+          "support": 44
+        },
+        "major damage": {
+          "precision": 0.575,
+          "recall": 0.8363636363636363,
+          "f1": 0.6814814814814815,
+          "support": 55
+        },
+        "destroyed": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        }
+      },
+      "confusion_matrix": [
+        [
+          26,
+          7,
+          4,
+          2
+        ],
+        [
+          11,
+          7,
+          25,
+          1
+        ],
+        [
+          5,
+          2,
+          46,
+          2
+        ],
+        [
+          2,
+          0,
+          5,
+          0
+        ]
+      ],
+      "label_order": [
+        "no damage",
+        "minor damage",
+        "major damage",
+        "destroyed"
+      ]
+    },
+    "tsunami": {
+      "n": 24,
+      "accuracy": 0.5,
+      "macro_f1": 0.3333333333333333,
+      "per_class": {
+        "no damage": {
+          "precision": 0.42857142857142855,
+          "recall": 0.6,
+          "f1": 0.5,
+          "support": 5
+        },
+        "minor damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "major damage": {
+          "precision": 0.3333333333333333,
+          "recall": 0.1111111111111111,
+          "f1": 0.16666666666666666,
+          "support": 9
+        },
+        "destroyed": {
+          "precision": 0.5714285714285714,
+          "recall": 0.8,
+          "f1": 0.6666666666666666,
+          "support": 10
+        }
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          1,
+          5
+        ],
+        [
+          1,
+          0,
+          1,
+          8
+        ]
+      ],
+      "label_order": [
+        "no damage",
+        "minor damage",
+        "major damage",
+        "destroyed"
+      ]
+    },
+    "volcano": {
+      "n": 7,
+      "accuracy": 0.8571428571428571,
+      "macro_f1": 0.41666666666666663,
+      "per_class": {
+        "no damage": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        "minor damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "major damage": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "destroyed": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2
+        }
+      },
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "label_order": [
+        "no damage",
+        "minor damage",
+        "major damage",
+        "destroyed"
+      ]
+    },
+    "wind": {
+      "n": 104,
+      "accuracy": 0.5096153846153846,
+      "macro_f1": 0.4751921817612391,
+      "per_class": {
+        "no damage": {
+          "precision": 0.4,
+          "recall": 0.4,
+          "f1": 0.4000000000000001,
+          "support": 15
+        },
+        "minor damage": {
+          "precision": 0.5849056603773585,
+          "recall": 0.62,
+          "f1": 0.6019417475728155,
+          "support": 50
+        },
+        "major damage": {
+          "precision": 0.3684210526315789,
+          "recall": 0.28,
+          "f1": 0.3181818181818182,
+          "support": 25
+        },
+        "destroyed": {
+          "precision": 0.5294117647058824,
+          "recall": 0.6428571428571429,
+          "f1": 0.5806451612903226,
+          "support": 14
+        }
+      },
+      "confusion_matrix": [
+        [
+          6,
+          8,
+          0,
+          1
+        ],
+        [
+          7,
+          31,
+          9,
+          3
+        ],
+        [
+          1,
+          13,
+          7,
+          4
+        ],
+        [
+          1,
+          1,
+          3,
+          9
+        ]
+      ],
+      "label_order": [
+        "no damage",
+        "minor damage",
+        "major damage",
+        "destroyed"
+      ]
+    }
+  },
+  "confidence_note": "Four-class softmax of classifier logits; not calibrated correctness probability"
+}

@@ -1,0 +1,28 @@
+{
+  "manifest_id": "xbd_shared_v1",
+  "active_test_size": 400,
+  "active_test_ids_sha256": "87cce165e4c7e5672a1dc1237c4c92aae1b7d341bffa26c6620db2308c4442c7",
+  "test_manifest": "manifests/xbd_shared_v1/test.jsonl",
+  "test_manifest_sha256": "28768e1f765f6fa55d73ca80566af9dc26d814b48358e53bf0c957b2ea1e6cf8",
+  "test_building_count": 400,
+  "label_order": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "models": {
+    "head": {
+      "macro_f1": 0.49602644760243275,
+      "accuracy": 0.5025,
+      "checkpoint_sha256": "45fc101d647897247d9a678f678fddd3913beb20a6af6af5188ec23e6172f3fa",
+      "checkpoint_epoch": 6
+    },
+    "fine_tune": {
+      "macro_f1": 0.5261474655003595,
+      "accuracy": 0.5325,
+      "checkpoint_sha256": "9bb845e8194bfd82715bbea741ac622e954bb6689383886237ea63ae595acda5",
+      "checkpoint_epoch": 5
+    }
+  }
+}

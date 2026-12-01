@@ -1,5 +1,7 @@
 # Disaster damage and conflicting text
 
+Project team: Rayaan Damani and Prad Chebolu (Rice University, COMP 345).
+
 This is our COMP 345 project on building damage assessment. We give Qwen3-VL a satellite image from before a disaster and one from after it, then ask for one of four damage labels: no damage, minor damage, major damage, or destroyed. The images and building labels come from xBD.
 
 We want to see whether adding a written claim changes the model's answer, especially when the claim disagrees with the images.
@@ -37,3 +39,43 @@ open results/demo/showcase.html
 The image crops and result files are ignored by Git, so a fresh clone will not include them. To prepare data and run the model yourself, follow [the midterm runbook](docs/midterm-demo.md). You will need the labeled xBD training archive from [xView2](https://xview2.org/dataset). The first model run also downloads Qwen3-VL weights.
 
 The main commands are in `scripts/`: `prepare_demo.py` makes building crops, `run_demo.py` scores the four conditions, and `build_showcase.py` creates the HTML page. The code they use is in `src/disaster_model/`. Our broader study plan is in [docs/experiment-plan.md](docs/experiment-plan.md).
+
+## Shared final evaluation
+
+The canonical comparison uses [xbd_shared_v1](manifests/xbd_shared_v1/README.md),
+seed 345: 4,000 training buildings, 400 validation buildings, a fixed balanced
+400-building test and its predetermined balanced 200-building fallback. Entire
+related scene groups stay together; all midterm-related groups are training-only.
+Rayaan selected the full 400-building test using a training-only Qwen runtime
+benchmark. The selection record and ordered ID checksum are in
+`manifests/xbd_shared_v1/evaluation_selection.json`. Both projects must use
+these same building IDs.
+
+The earlier seed-346 specialist run is preserved in
+[historical artifacts](artifacts/specialist_v1/README.md). Its checkpoints overlap
+the canonical holdout and cannot supply the final comparison. Fresh classifiers
+were trained separately on the canonical training/validation manifests using the
+same paired ResNet18 architecture and validation macro-F1 selection. On the
+selected balanced 400-building test, the frozen-backbone model scored 0.4960
+macro-F1 and 50.25% accuracy; partial fine-tuning scored 0.5261 macro-F1 and
+53.25% accuracy. The [canonical results](artifacts/xbd_shared_v1/README.md)
+include predictions, per-class metrics, and figures.
+See the [handoff](docs/rayaan-handoff.md) and [runbook](docs/specialist-runbook.md).
+
+## Print the final results
+
+From the repository root, with Python 3.10 or later:
+
+```bash
+python results.py
+```
+
+This uses only the Python standard library and the committed predictions in
+`artifacts/xbd_shared_v1/`; it does not load model weights, download data, or run
+inference. It checks the shared test IDs and prints the classifier and Qwen
+metrics, confusion matrices, per-class and disaster counts, and paired
+claim-following and visual-control results. The final Qwen run uses indirect
+structural descriptions plus neutral-text, text-only, and mismatched-image
+controls, producing 5,600 records on the same 400 buildings. Its configuration
+is recorded in `artifacts/xbd_shared_v1/qwen_run.json`. Accuracy describes the
+balanced test sample, not the natural xBD class distribution.

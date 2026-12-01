@@ -1,6 +1,6 @@
 # Canonical shared split: xbd_shared_v1
 
-This is the fixed **seed-345** shared split requested for the final classifier/Qwen comparison. It supersedes the historical seed-346 `specialist_v1` split for that comparison. No active test size has been selected, and canonical test prediction/metric files have not been generated. Both candidate sets are fixed; keep them unchanged when Rayaan sends his training-only runtime benchmark decision.
+This is the fixed **seed-345** shared split for the final classifier/Qwen comparison. It supersedes the historical seed-346 `specialist_v1` split. Rayaan selected the full 400-building test from a training-only runtime benchmark in commit `5600400`; the cherry-picked `evaluation_selection.json` is authoritative. Canonical classifier predictions and metrics, together with the completed Qwen predictions and run metadata, are now in `artifacts/xbd_shared_v1/`. Both candidate sets remain fixed and unchanged. Run `python results.py` from the repository root to recompute the combined results from those saved predictions.
 
 | File | Buildings | Per class | Role |
 | --- | ---: | ---: | --- |
@@ -74,16 +74,10 @@ Our additional audit verifies all 1,413 detected geographic relationships, group
 
 The old seed-346 models are incompatible: 177 canonical test buildings were in their training sample, 14 in their validation sample, and 280 canonical test buildings belong to an old training-related group. Retraining is required. Old `artifacts/specialist_v1` outputs remain historical/exploratory; never relabel them as canonical results. There are also 33 exact canonical test buildings from the already-evaluated old test (86 in old test-related groups). This prior evaluation exposure is disclosed; the canonical design/architecture/hyperparameters were fixed before new training and do not change based on those scores. Do not claim these images have never been evaluated in any earlier run.
 
-Fresh checkpoints are trained only on canonical training/validation manifests, stored separately under `results/xbd_shared_v1/`, and include manifest identifiers and hashes. Batch-normalization affine parameters and running statistics stay frozen in both stages. Both stages use validation macro-F1 only. No canonical test metrics are available yet.
+Fresh checkpoints are trained only on canonical training/validation manifests, stored separately under `results/xbd_shared_v1/`, and include manifest identifiers and hashes. Batch-normalization affine parameters and running statistics stay frozen in both stages. Both stages use validation macro-F1 only. The selected 400-building canonical test results are documented in [the result artifacts](../../artifacts/xbd_shared_v1/README.md).
 
-## Active test decision: wait for Rayaan
+## Active test decision
 
-Rayaan benchmarks Qwen using training examples and confirms 400 or 200 before any canonical test inference. The agreed default is 400 if all five prompt conditions, with a 25% runtime allowance, fit the four-hour inference budget; otherwise use the fixed 200 subset. If 200 also exceeds the budget, resolve runtime before evaluation. Record his report reference **after he confirms the size**:
+Rayaan benchmarked Qwen using training examples and selected 400 before canonical test inference. The decision record is `evaluation_selection.json` and cites `results/qwen-t4-benchmark/run.json`. Its selected-ID checksum matches the fixed 400-building candidate. The 200-building subset remains inactive.
 
-```bash
-python scripts/select_shared_test.py --size 400 --benchmark-reference PATH_OR_LINK_TO_RAYAANS_TRAINING_TIMING_REPORT
-```
-
-Use `--size 200` if that is his runtime decision. This creates `evaluation_selection.json` exclusively, without modifying either candidate set or their checksums. Both projects must share this same record. `split_config.json` retains `active_test_size: null` to describe the originally unselected candidates; the selection record becomes authoritative. Do not run this command with a guessed benchmark reference.
-
-The classifier evaluator refuses to run before that record exists, refuses the inactive candidate, and rejects checkpoint provenance from another training/validation split. After selection, use `test.jsonl` for 400 or `test_200.jsonl` for 200. No extra inference is needed for the inactive candidate.
+The classifier evaluator refuses the inactive candidate and rejects checkpoint provenance from another training/validation split. Both projects should use `test.jsonl` for the final comparison. `split_config.json` retains `active_test_size: null` as the original candidate-generation state; the separate selection record is authoritative. No classifier inference was run on the inactive 200-building candidate.

@@ -1,0 +1,182 @@
+{
+  "config": {
+    "stage": "fine_tune",
+    "manifest_id": "xbd_shared_v1",
+    "split_seed": 345,
+    "architecture": "shared ResNet18 encoder; 512+512 features; 1024-256-4 head",
+    "pretrained_weights": "ResNet18_Weights.IMAGENET1K_V1",
+    "image_size": 256,
+    "normalization": {
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "augmentation": "paired 90-degree rotations and horizontal/vertical flips on train only",
+    "class_balance": "1,000 training buildings per class; unweighted cross-entropy",
+    "label_order": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed"
+    ],
+    "train_manifest_sha256": "d18b2a7a462921bf31827a3c21fe91e97eaef85a323d5f3d59bd215c614a7491",
+    "val_manifest_sha256": "2cf201c4bac4ab44ec3570a2d9ff9721bcf8278406d2c2e0681c3f1707906efa",
+    "init_checkpoint": "results/xbd_shared_v1/head_best.pt",
+    "device": "mps",
+    "seed": 345,
+    "epochs_requested": 8,
+    "batch_size": 32,
+    "patience": 3,
+    "lr_head": 0.0001,
+    "lr_backbone": 1e-05,
+    "weight_decay": 0.0001,
+    "parameter_counts": {
+      "total": 11439940,
+      "trainable": 8652036
+    },
+    "torch_version": "2.15.0",
+    "torchvision_version": "0.29.2",
+    "smoke_test": false
+  },
+  "best_val_macro_f1": 0.6498932620539405,
+  "best_checkpoint": "results/xbd_shared_v1/fine_tune_best.pt",
+  "epochs_completed": 8,
+  "total_seconds": 255.54353791708127,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 0.8995963916778564,
+        "accuracy": 0.611,
+        "macro_f1": 0.6104605096771747,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.9037983345985413,
+        "accuracy": 0.615,
+        "macro_f1": 0.6133051561749266,
+        "n": 400
+      },
+      "seconds": 31.07661687489599
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 0.8697723069190979,
+        "accuracy": 0.628,
+        "macro_f1": 0.629687779202071,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.8955121779441834,
+        "accuracy": 0.6225,
+        "macro_f1": 0.617509606891269,
+        "n": 400
+      },
+      "seconds": 31.92238620808348
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 0.8371512975692749,
+        "accuracy": 0.65325,
+        "macro_f1": 0.6537789652259874,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.8743945598602295,
+        "accuracy": 0.635,
+        "macro_f1": 0.6360643620075286,
+        "n": 400
+      },
+      "seconds": 31.667154249968007
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 0.809566312789917,
+        "accuracy": 0.6615,
+        "macro_f1": 0.6633947693177729,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.8545071363449097,
+        "accuracy": 0.645,
+        "macro_f1": 0.6440011055293818,
+        "n": 400
+      },
+      "seconds": 32.445074500050396
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 0.7757958357334137,
+        "accuracy": 0.666,
+        "macro_f1": 0.6675497674426606,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.840317702293396,
+        "accuracy": 0.65,
+        "macro_f1": 0.6498932620539405,
+        "n": 400
+      },
+      "seconds": 31.358850958989933
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 0.7802113609313965,
+        "accuracy": 0.6715,
+        "macro_f1": 0.6728783602937981,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.8862984538078308,
+        "accuracy": 0.635,
+        "macro_f1": 0.6243689934300767,
+        "n": 400
+      },
+      "seconds": 33.96488599991426
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "loss": 0.7710515031814575,
+        "accuracy": 0.6725,
+        "macro_f1": 0.6738931571735051,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.847917127609253,
+        "accuracy": 0.635,
+        "macro_f1": 0.6347040291473731,
+        "n": 400
+      },
+      "seconds": 32.33091387501918
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "loss": 0.7548687777519226,
+        "accuracy": 0.67625,
+        "macro_f1": 0.6775888490764105,
+        "n": 4000
+      },
+      "val": {
+        "loss": 0.8472102630138397,
+        "accuracy": 0.6525,
+        "macro_f1": 0.6479440613297747,
+        "n": 400
+      },
+      "seconds": 30.353047291981056
+    }
+  ]
+}

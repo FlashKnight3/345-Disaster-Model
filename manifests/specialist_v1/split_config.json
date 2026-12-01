@@ -1,0 +1,57 @@
+{
+  "eligible_scenes": 1823,
+  "related_scene_groups": 858,
+  "largest_group_scenes": 82,
+  "eligible_buildings": 50836,
+  "scene_counts": {
+    "val": 256,
+    "train": 1240,
+    "test": 327
+  },
+  "selected_counts": {
+    "train": {
+      "no damage": 1000,
+      "minor damage": 1000,
+      "major damage": 1000,
+      "destroyed": 1000
+    },
+    "val": {
+      "no damage": 100,
+      "minor damage": 100,
+      "major damage": 100,
+      "destroyed": 100
+    },
+    "test": {
+      "no damage": 100,
+      "destroyed": 100,
+      "minor damage": 100,
+      "major damage": 100
+    }
+  },
+  "selected_scene_counts": {
+    "train": 1240,
+    "val": 191,
+    "test": 250
+  },
+  "seed": 346,
+  "crop_size": 256,
+  "padding": 24,
+  "scene_relation_margin_degrees": 0.0002,
+  "midterm_scenes_forced_to_train": [
+    "hurricane-harvey_00000426",
+    "hurricane-harvey_00000433",
+    "hurricane-matthew_00000095",
+    "hurricane-matthew_00000307",
+    "hurricane-michael_00000120",
+    "hurricane-michael_00000207",
+    "mexico-earthquake_00000018",
+    "palu-tsunami_00000054",
+    "palu-tsunami_00000182",
+    "santa-rosa-wildfire_00000063",
+    "santa-rosa-wildfire_00000170",
+    "socal-fire_00001176"
+  ],
+  "source": "xBD training archive; labels from post-disaster building annotations",
+  "fallback_test_buildings": 200,
+  "test_building_ids_sha256": "afb95843d76a8bbbaea2e29ab799d63006e65bb9b219f85c58fa656ec7b67a2e"
+}

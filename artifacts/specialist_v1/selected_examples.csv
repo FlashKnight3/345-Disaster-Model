@@ -1,0 +1,9 @@
+building_id,true_label,predicted_label,correct,confidence
+guatemala-volcano_00000017:c2824db2-81d4-4fff-af0e-d0f0bceed375,no damage,no damage,True,0.6257323622703552
+hurricane-florence_00000360:6a4386a9-123d-474b-a4d9-83fd3b685d8e,no damage,minor damage,False,0.5598857998847961
+hurricane-florence_00000359:75f7fcdc-9efc-4f0c-86db-16f293c348b9,minor damage,minor damage,True,0.4684775769710541
+hurricane-florence_00000070:1296f1a8-5a43-42c9-8143-d9e25c019227,minor damage,major damage,False,0.7269787788391113
+hurricane-florence_00000070:e7901995-ba0b-40e0-9ffb-ee9f3beace62,major damage,major damage,True,0.8608865737915039
+hurricane-florence_00000149:821dae20-ad16-46b9-9ae7-6d6f6bdb3571,major damage,no damage,False,0.3805238902568817
+hurricane-harvey_00000393:4cf47a9a-5b38-4dc2-8fc3-b7a6f0bd699e,destroyed,destroyed,True,0.4554881751537323
+guatemala-volcano_00000025:689bc699-c490-4b9e-bd26-a79cb54309a6,destroyed,minor damage,False,0.32996273040771484
