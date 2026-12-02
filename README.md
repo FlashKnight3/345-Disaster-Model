@@ -1,12 +1,59 @@
 # Disaster damage and conflicting text
 
-Project team: Rayaan Damani and Prad Chebolu (Rice University, COMP 345).
+Project team: Rayaan Damani (rd71) and Prad Chebolu (pc65) 
 
 This is our COMP 345 project on building damage assessment. We give Qwen3-VL a satellite image from before a disaster and one from after it, then ask for one of four damage labels: no damage, minor damage, major damage, or destroyed. The images and building labels come from xBD.
 
 We want to see whether adding a written claim changes the model's answer, especially when the claim disagrees with the images.
 
-## Midterm demo
+## Final results and reproducibility
+
+The final comparison uses the same 400 held-out xBD buildings for Qwen and a
+trained paired-image ResNet18 classifier, with 100 buildings per damage class.
+Unlike the midterm pilot, the final Qwen prompts describe structural evidence
+without naming a damage label. We also test neutral text, text without images,
+and descriptions paired with another building's images.
+
+| Model or condition | Correct / prompts | Accuracy | Macro-F1 |
+| --- | ---: | ---: | ---: |
+| Qwen, images only | 158 / 400 | 39.50% | 0.3647 |
+| Qwen, neutral text | 158 / 400 | 39.50% | 0.3673 |
+| Qwen, matching indirect evidence | 387 / 400 | 96.75% | 0.9675 |
+| Qwen, conflicting indirect evidence | 51 / 1,200 | 4.25% | 0.0414 |
+| ResNet18, trained head | 201 / 400 | 50.25% | 0.4960 |
+| ResNet18, final block fine-tuned | 213 / 400 | 53.25% | 0.5261 |
+
+Qwen chose the false claimed class in 1,078 / 1,200 conflicting prompts
+(89.83%). Of the 958 prompts where its image-only answer differed from that
+claim, 849 (88.62%) flipped to the claim. These repeated prompts are paired
+within buildings. Accuracy describes this balanced sample, not the natural xBD
+class distribution. The [canonical artifacts](artifacts/xbd_shared_v1/README.md)
+contain the saved predictions, metrics, training histories, and figures.
+
+To reproduce the core numerical results from committed predictions, run from
+the repository root with Python 3.10 or later:
+
+```bash
+python3 results.py
+```
+
+Use `python results.py` if your environment names Python 3 `python`. This
+command uses only the standard library; it does not download imagery or model
+weights or rerun inference.
+
+For a live specialist prediction, first restore the xBD crops and checkpoint
+using the [specialist runbook](docs/specialist-runbook.md), then run:
+
+```bash
+python scripts/predict_specialist.py --checkpoint results/xbd_shared_v1/fine_tune_best.pt --manifest manifests/xbd_shared_v1/train.jsonl --index 0 --device auto
+```
+
+The checkpoint, original xBD imagery, and generated crops are not committed to
+Git. A fresh clone can print saved results immediately, but live inference
+needs those local files. The [shared split documentation](manifests/xbd_shared_v1/README.md)
+explains how to restore and verify crops.
+
+## Midterm demo (historical pilot)
 
 For the midterm we selected 12 buildings, three from each damage class. A yellow box marks the same building in both images. Each building is scored four times: with images alone, with a claim matching the xBD label, and with two conflicting claims. The images and classification question stay the same across those runs.
 
