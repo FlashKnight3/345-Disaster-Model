@@ -1,6 +1,6 @@
 # Disaster damage and conflicting text
 
-Project team: Rayaan Damani (rd71) and Prad Chebolu (pc65) 
+Project team: Rayaan Damani (rd71) and Prad Chebolu (pc65).
 
 This is our COMP 345 project on building damage assessment. We give Qwen3-VL a satellite image from before a disaster and one from after it, then ask for one of four damage labels: no damage, minor damage, major damage, or destroyed. The images and building labels come from xBD.
 
@@ -95,8 +95,8 @@ seed 345: 4,000 training buildings, 400 validation buildings, a fixed balanced
 related scene groups stay together; all midterm-related groups are training-only.
 Rayaan selected the full 400-building test using a training-only Qwen runtime
 benchmark. The selection record and ordered ID checksum are in
-`manifests/xbd_shared_v1/evaluation_selection.json`. Both projects must use
-these same building IDs.
+`manifests/xbd_shared_v1/evaluation_selection.json`. Both models were
+evaluated on these same building IDs.
 
 The earlier seed-346 specialist run is preserved in
 [historical artifacts](artifacts/specialist_v1/README.md). Its checkpoints overlap
@@ -109,20 +109,20 @@ macro-F1 and 50.25% accuracy; partial fine-tuning scored 0.5261 macro-F1 and
 include predictions, per-class metrics, and figures.
 See the [handoff](docs/rayaan-handoff.md) and [runbook](docs/specialist-runbook.md).
 
-## Print the final results
+## Final experiment code and artifacts
 
-From the repository root, with Python 3.10 or later:
+The final Qwen runner is `scripts/run_final.py`. It uses five indirect
+structural templates per class and five neutral templates. Each building has
+one images-only prompt, one neutral prompt, and four structural descriptions,
+each tested with original images, without images, and with replacement images:
+14 records per building and 5,600 in total. The exact templates are in
+`src/disaster_model/evidence.py`; the original-image comparisons hold the
+building and images fixed. Qwen's revision, quantization, software, hardware,
+and timing are recorded in `artifacts/xbd_shared_v1/qwen_run.json`.
 
-```bash
-python results.py
-```
-
-This uses only the Python standard library and the committed predictions in
-`artifacts/xbd_shared_v1/`; it does not load model weights, download data, or run
-inference. It checks the shared test IDs and prints the classifier and Qwen
-metrics, confusion matrices, per-class and disaster counts, and paired
-claim-following and visual-control results. The final Qwen run uses indirect
-structural descriptions plus neutral-text, text-only, and mismatched-image
-controls, producing 5,600 records on the same 400 buildings. Its configuration
-is recorded in `artifacts/xbd_shared_v1/qwen_run.json`. Accuracy describes the
-balanced test sample, not the natural xBD class distribution.
+The `results.py` command above checks test IDs and prints both models' saved
+accuracy, macro-F1, per-class metrics, confusion matrices, disaster counts,
+claim-following rates, and visual controls. The four-choice softmax scores
+are relative answer preferences, not calibrated probabilities of correctness.
+The old seed-346 specialist results and the 12-building midterm pilot remain
+separate from the final shared-test results.
