@@ -1,4 +1,4 @@
-# Canonical seed-345 classifier results
+# Canonical seed-345 evaluation artifacts
 
 Rayaan selected the full 400-building `xbd_shared_v1/test.jsonl` using a
 training-only runtime benchmark; the committed selection record is
@@ -34,4 +34,9 @@ The test has 100 buildings per class. Accuracy therefore describes this balanced
 sample, not the natural xBD class mix. The softmax values are not calibrated
 probabilities of correctness. The prior seed-346 `artifacts/specialist_v1`
 scores remain historical/exploratory and must not replace these canonical
-results. See [the handoff](../../docs/rayaan-handoff.md).
+results.
+
+`qwen_predictions.jsonl.gz` contains the 5,600 prompt-level Qwen predictions.
+`qwen_run.json` records the model revision, hardware, quantization, software
+versions, and scoring time. Run `python results.py` from the repository root
+to recompute both models' tables and the paired Qwen controls.

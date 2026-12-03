@@ -78,6 +78,12 @@ Fresh checkpoints are trained only on canonical training/validation manifests, s
 
 ## Active test decision
 
-Rayaan benchmarked Qwen using training examples and selected 400 before canonical test inference. The decision record is `evaluation_selection.json` and cites `results/qwen-t4-benchmark/run.json`. Its selected-ID checksum matches the fixed 400-building candidate. The 200-building subset remains inactive.
+The 12-building training benchmark on a Colab Tesla T4 projected 2,485 seconds
+for 400 buildings and 1,243 seconds for 200, including the 25% allowance.
+The 400-building candidate fit the four-hour budget and was selected before test
+inference. The values come from the Colab console output. The original benchmark
+JSON cited in `evaluation_selection.json` was not recovered from that runtime.
+The selected-ID checksum matches the fixed 400-building candidate. The
+200-building subset remains inactive.
 
 The classifier evaluator refuses the inactive candidate and rejects checkpoint provenance from another training/validation split. Both projects should use `test.jsonl` for the final comparison. `split_config.json` retains `active_test_size: null` as the original candidate-generation state; the separate selection record is authoritative. No classifier inference was run on the inactive 200-building candidate.
