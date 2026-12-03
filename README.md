@@ -1,4 +1,4 @@
-# Disaster damage and conflicting text
+# Multimodal Disaster Damage Assessment
 
 **COMP 345 team:** Rayaan Damani (`rd71`) and Prad Chebolu (`pc65`).
 
@@ -16,17 +16,14 @@ manifests. No `pip install`, xBD download, model weights, or GPU is required.
 It verifies the shared test IDs and prints Qwen and ResNet18 accuracy,
 macro-F1, per-class metrics, confusion matrices, and the evidence controls.
 
-This is our COMP 345 project on building damage assessment. We give Qwen3-VL a satellite image from before a disaster and one from after it, then ask for one of four damage labels: no damage, minor damage, major damage, or destroyed. The images and building labels come from xBD.
-
-We want to see whether adding a written claim changes the model's answer, especially when the claim disagrees with the images.
-
 ## Final results
 
-The final comparison uses the same 400 held-out xBD buildings for Qwen and a
-trained paired-image ResNet18 classifier, with 100 buildings per damage class.
-Unlike the midterm pilot, the final Qwen prompts describe structural evidence
-without naming a damage label. We also test neutral text, text without images,
-and descriptions paired with another building's images.
+We tested how written descriptions change Qwen3-VL's building damage
+predictions from before-and-after satellite images. The final evaluation
+is complete. Qwen and both paired-image ResNet18 checkpoints were evaluated
+on the same 400 held-out xBD buildings, with 100 per damage class.
+The Qwen prompts describe physical evidence without naming the damage
+label. The controls add neutral text, remove images, or swap the image pair.
 
 | Model or condition | Correct / prompts | Accuracy | Macro-F1 |
 | --- | ---: | ---: | ---: |
@@ -74,13 +71,3 @@ The grading command above needs only Python. To run models or regenerate data:
   the [specialist runbook](docs/specialist-runbook.md) for training,
   evaluation, and single-pair inference. Model checkpoints, raw xBD imagery,
   and generated crops are stored outside the tracked repository.
-
-## Historical runs
-
-The [midterm notebook](notebooks/disaster_demo.ipynb) replays the 12-building
-pilot with embedded crops. To open it locally, install
-`python -m pip install -e '.[notebook]'` and run
-`jupyter lab notebooks/disaster_demo.ipynb`.
-The [exploratory seed-346 specialist artifacts](artifacts/specialist_v1/README.md)
-document the earlier split and its overlap with the canonical holdout.
-The final tables use only the seed-345 predictions.
