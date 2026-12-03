@@ -1,12 +1,26 @@
 # Disaster damage and conflicting text
 
-Project team: Rayaan Damani (rd71) and Prad Chebolu (pc65).
+**COMP 345 team:** Rayaan Damani (`rd71`) and Prad Chebolu (`pc65`).
+
+## Reproduce the final results
+
+From a fresh clone, run this in the repository root with Python 3.10 or newer:
+
+```bash
+python results.py
+```
+
+Use `python3 results.py` if your system names the Python 3 command `python3`.
+The script uses Python's standard library and the committed predictions and
+manifests. No `pip install`, xBD download, model weights, or GPU is required.
+It verifies the shared test IDs and prints Qwen and ResNet18 accuracy,
+macro-F1, per-class metrics, confusion matrices, and the evidence controls.
 
 This is our COMP 345 project on building damage assessment. We give Qwen3-VL a satellite image from before a disaster and one from after it, then ask for one of four damage labels: no damage, minor damage, major damage, or destroyed. The images and building labels come from xBD.
 
 We want to see whether adding a written claim changes the model's answer, especially when the claim disagrees with the images.
 
-## Final results and reproducibility
+## Final results
 
 The final comparison uses the same 400 held-out xBD buildings for Qwen and a
 trained paired-image ResNet18 classifier, with 100 buildings per damage class.
@@ -30,16 +44,16 @@ within buildings. Accuracy describes this balanced sample, not the natural xBD
 class distribution. The [canonical artifacts](artifacts/xbd_shared_v1/README.md)
 contain the saved predictions, metrics, training histories, and figures.
 
-To reproduce the core numerical results from committed predictions, run from
-the repository root with Python 3.10 or later:
+## Optional live inference and training
 
-```bash
-python3 results.py
-```
+The following dependencies are only for model runs:
 
-Use `python results.py` if your environment names Python 3 `python`. This
-command uses only the standard library; it does not download imagery or model
-weights or rerun inference.
+- Install `python -m pip install -e '.[demo]'` for Qwen inference. For the
+  final CUDA run, also install `bitsandbytes==0.50.2` and use
+  `transformers==4.57.6`. Restore the canonical crops before using
+  `scripts/run_final.py`; the first launch downloads the pinned model.
+- Install `python -m pip install -e '.[analysis]'` for ResNet18 training and
+  plots. The specialist runbook documents training and checkpoint access.
 
 For a live specialist prediction, first restore the xBD crops and checkpoint
 using the [specialist runbook](docs/specialist-runbook.md), then run:
